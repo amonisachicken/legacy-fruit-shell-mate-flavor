@@ -8,6 +8,7 @@ DRY_RUN=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
 [ "$(id -u)" -ne 0 ] || die "请以桌面用户运行（不要 sudo）：Dock 配置写在 ~/.config 下"
 require_x11
+need_file "$CONFIG/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf"
 export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-MATE}"
 export XDG_SESSION_TYPE=x11
 
@@ -197,6 +198,18 @@ NoDisplay=true
 X-GNOME-Autostart-enabled=true
 OnlyShowIn=MATE;
 EOF
+  fi
+
+  log "安装 bamfdaemon 用户 drop-in（等待 X / 重试，保证 Plank 拿得到图标几何）"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "    [dry-run] install bamfdaemon user drop-in → ~/.config/systemd/user/bamfdaemon.service.d/"
+  else
+    install -d "$HOME/.config/systemd/user/bamfdaemon.service.d"
+    install -m644 "$CONFIG/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf" \
+      "$HOME/.config/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf"
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
+    systemctl --user reset-failed bamfdaemon >/dev/null 2>&1 || true
+    systemctl --user start bamfdaemon >/dev/null 2>&1 || true
   fi
 
   if [ "$DRY_RUN" -eq 0 ]; then

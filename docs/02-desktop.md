@@ -281,3 +281,20 @@ gsettings set "$TP" background-color '#1E1E1E1E1E1E'
 ## Dock
 
 Plank Reloaded（官方预编译 `.deb`），底部居中，48 px，关闭悬停放大；Fruit-Light / Fruit-Dark 原创主题。详见 [04-dock.md](04-dock.md)。
+
+### BAMF 与神灯最小化
+
+Compiz 的 Magic Lamp（神灯）最小化依赖窗口的 `_NET_WM_ICON_GEOMETRY` 属性；该属性由
+Plank Reloaded 通过 BAMF（`bamfdaemon`）更新。登录或会话重启时 `bamfdaemon` 可能早于
+X 授权就绪而失败，并触发 systemd 启动频率限制，导致 Plank 拿不到 matcher、最小化只能
+缩到鼠标指针。`install-dock.sh` 会安装用户 drop-in
+`~/.config/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf`，先等待 X 可用再启动并
+放宽重试。若仍遇到，可执行：
+
+```bash
+systemctl --user reset-failed bamfdaemon && systemctl --user start bamfdaemon
+pkill -x plank; plank >/dev/null 2>&1 &
+```
+
+然后确认窗口已有 `_NET_WM_ICON_GEOMETRY`（`xprop -id <窗口> _NET_WM_ICON_GEOMETRY`）。
+

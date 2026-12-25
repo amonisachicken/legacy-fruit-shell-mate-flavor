@@ -161,6 +161,7 @@ sudo apt autoremove
 - 注销后仍显示 Marco：`gsettings get org.mate.session.required-components windowmanager` 应为 `'compiz'`；确认 `compiz` 进程存在；
 - Compiz 起不来：确认 `compiz --version` 是 0.8.18，并且 `/usr/local/bin/gtk-window-decorator` 可执行；看 `~/.xsession-errors` 或会话日志；
 - 最大化没有 Zoom：确认当前 Compiz profile 是 `Default`，且 `[core]` 插件列表包含 `maximizezoom`；确认 `ccsm` 中有该插件；
+- 神灯（Magic Lamp）最小化缩到鼠标指针而不是 Dock 图标：Plank Reloaded 依赖 `bamfdaemon` 设置 `_NET_WM_ICON_GEOMETRY`；若 `bamfdaemon` 因启动早于 X 授权而 failed，运行 `systemctl --user reset-failed bamfdaemon && systemctl --user start bamfdaemon` 并重启 Plank（`pkill -x plank; plank &`）。MATE 线的 `install-dock.sh` 已安装 `~/.config/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf`（等待 X + 放宽重试），见 `docs/02-desktop.md`；
 - 菜单淡入淡出：本层配置已把动画菜单行的 Open/Close 设为 `animation:None`；若手工改过，可在 CCSM → Animation 中把菜单/弹出菜单的 Open/Close 设回 None；
 - 关闭按钮/按钮点击区偏移：重新运行 `sudo ./scripts/install-compiz.sh` 安装最新自定义装饰器，注销重登；只重启 Compiz 或 Fusion Icon 不会替换正在运行的 gwd；
 - 需要重新构建：删除 `/usr/local/bin/gtk-window-decorator` 和插件后重新运行安装脚本即可；构建需要 `compiz-dev` 及 gwd 依赖（脚本会自动安装）；
