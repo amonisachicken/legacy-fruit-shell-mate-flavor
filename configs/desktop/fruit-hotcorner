@@ -1,0 +1,20 @@
+#!/bin/sh
+# fruit-hotcorner — 模拟“把鼠标移到右上触发角”（Compiz Scale 窗口检视）。
+# 未安装/未运行 Compiz 时无任何效果（直接退出）。
+# 对应 Compiz scale 插件的 initiate_edge 默认值 TopRight。
+[ -n "${DISPLAY:-}" ] || exit 0
+command -v xdotool >/dev/null 2>&1 || exit 0
+pgrep -x compiz >/dev/null 2>&1 || exit 0
+
+geo="$(xdotool getdisplaygeometry 2>/dev/null)" || exit 0
+W="$(printf '%s\n' "$geo" | awk 'NR==1{print $1}')"
+[ -n "$W" ] || exit 0
+
+# 保存指针当前位置（X= Y= SCREEN= WINDOW=）
+eval "$(xdotool getmouselocation --shell 2>/dev/null)"
+[ -n "${X:-}" ] && [ -n "${Y:-}" ] || exit 0
+
+# 移到右上角并停留一会儿，让 Compiz 的鼠标轮询触发角落动作；再恢复指针位置。
+xdotool mousemove "$((W - 1))" 0
+sleep 0.35
+xdotool mousemove "$X" "$Y"

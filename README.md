@@ -84,7 +84,7 @@ Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz
 | 字体 | Inter、Noto Sans CJK；Cascadia Code 可选；**Maple Mono NF CN**（SIL OFL 1.1，4 个核心字重，`--all` 全 16 个） |
 | 电源/风扇 | TLP 默认配置（`/etc/tlp.d/50-fruit-shell.conf`）；Apple 机器装 mbpfan（58/74/86） |
 | DNS | `lock-dns.sh`：`/etc/resolv.conf` 静态 180.76.76.76 + 8.8.8.8，NetworkManager `dns=none` |
-| 键盘映射 | keyd（F9–F11 音量、左 Command→Ctrl、CapsLock→`Ctrl+Alt+Shift+F12`）+ xbindkeys（F3 `rofi -show window`、F4 `podium-x11 toggle`、组合键切 fcitx5）；检测到 Apple 键盘才装 |
+| 键盘映射 | keyd（F9–F11 音量、左 Command→Ctrl、CapsLock→`Ctrl+Alt+Shift+F12`）+ xbindkeys（F3 右上触发角/Compiz Scale、F4 打开 Podium、组合键切 fcitx5）；检测到 Apple 键盘才装 |
 
 ## 非自由内容策略
 

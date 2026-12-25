@@ -29,6 +29,7 @@ AUTOSTART_SRC="$CONFIG/autostart/xbindkeys.desktop"
 need_file "$KEYD_SRC"
 need_file "$XB_SRC"
 need_file "$AUTOSTART_SRC"
+need_file "$CONFIG/desktop/fruit-hotcorner"
 [ "$(id -u)" -ne 0 ] || die "请以桌面用户运行（不要 sudo）"
 
 log "安装 keyd / xbindkeys / rofi"
@@ -41,6 +42,13 @@ else
   sudo apt-get update -qq
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     keyd xbindkeys rofi
+fi
+
+log "安装右上触发角脚本 /usr/local/bin/fruit-hotcorner"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "    [dry-run] sudo install -Dm755 $CONFIG/desktop/fruit-hotcorner /usr/local/bin/fruit-hotcorner"
+else
+  sudo install -Dm755 "$CONFIG/desktop/fruit-hotcorner" /usr/local/bin/fruit-hotcorner
 fi
 
 log "安装 keyd 配置 → $KEYD_DEST"
