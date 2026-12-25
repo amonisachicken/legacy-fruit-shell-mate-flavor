@@ -1,0 +1,16 @@
+[Unit]
+Description=Legacy Fruit Shell touchpad gestures (Compiz Scale)
+Documentation=file:///usr/local/bin/fruit-gestures
+
+[Service]
+Type=simple
+User=@USER@
+SupplementaryGroups=input
+Environment=DISPLAY=@DISPLAY@
+Environment=XAUTHORITY=@XAUTHORITY@
+ExecStart=/usr/local/bin/fruit-gestures
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

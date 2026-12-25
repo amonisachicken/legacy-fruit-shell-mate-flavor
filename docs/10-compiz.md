@@ -66,6 +66,7 @@ gsettings set org.mate.session.required-components windowmanager marco
 - Grid：左侧/右侧为半屏，上边最大化，下边最小化/还原（具体动作由配置中的 edge action 决定）；
 - Animation：普通窗口 Open/Close/Maximize 使用 Zoom，菜单/弹出菜单的 Open/Close 行改为 `animation:None`，避免菜单淡入淡出；`s0_close_matches` 把 `Dialog` / `ModalDialog` 排除在关闭动画之外，因为 Compiz 0.8.18 在部分环境（也包括 Xvfb 测试容器）关闭这类窗口时会崩溃。普通窗口仍保留 Zoom 关闭动画；
 - `maximizezoom`：完整最大化/还原时播放 280 ms 的纯 Zoom 动画；
+- Scale：窗口总览（`as_initiate_key = F3`、`as_key_bindings_toggle = true`，F3 为切换键）；右上触发角默认禁用（`as_initiate_edge = `）；三指上/下滑由 `fruit-gestures` 服务发送 F3/Escape（见 `docs/02-desktop.md`）；
 - Decoration：`/usr/local/bin/gtk-window-decorator --replace`。
 
 ### 自定义 gtk-window-decorator

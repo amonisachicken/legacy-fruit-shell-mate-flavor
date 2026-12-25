@@ -29,7 +29,8 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；
 6. 如果系统已有 Chromium，安装 `/usr/local/bin/chromium` wrapper 与桌面覆盖，避免全局菜单模块重复加载导致 Chromium 段错误，并把新 profile 默认设为：关闭“使用系统标题栏和边框”、外观使用 GTK；
 7. 安装 Plank Reloaded 官方预编译包，并可选安装 Podium X11（Apache-2.0，仅 x86_64）；Dock 的 Chromium 固定项指向 wrapper；
-   检测到 Apple 键盘时安装 **keyd + xbindkeys** 映射（F3 窗口切换、F4 Podium、F9–F11 音量、左 Command→Ctrl、CapsLock 中英文切换）；
+   检测到 Apple 键盘时安装 **keyd + xbindkeys** 映射（F3 窗口总览、F4 Podium、F9–F11 音量、左 Command→Ctrl、CapsLock 中英文切换）；
+   安装触摸板三指手势服务 **fruit-gestures**（三指上滑打开窗口总览、下滑退出）；
    安装 **zsh**（+ autosuggestions/syntax-highlighting 插件）、注入 `~/.zshrc` 并把登录默认 shell 切到 zsh，mate-terminal 新窗口即用 zsh；
    另可选安装 **neovim 配置 + Lazy 插件树**、**terminal wrapper**、**Chromium/Firefox 策略**、**Maple Mono 字体**、**TLP/mbpfan** 与 **DNS 锁定**；
 8. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
@@ -54,7 +55,7 @@ curl -fsSL https://.../install.sh | sh -s -- --compiz
 `--keyboard` 强制安装 Apple 键盘映射，`--no-keyboard` 跳过；不指定时按是否检测到 Apple 内置键盘自动决定。
 `--no-zsh` 保留现有登录 shell，不安装 zsh 配置。新增可选开关：`--no-nvim`、
 `--no-terminal-wrapper`（`--terminal-desktop` 才启用 desktop 覆盖）、`--no-browser-policies`、
-`--no-maple`（`--maple-source <目录>` 指定本地字体目录）、`--no-power`、`--no-dns-lock`。
+`--no-maple`（`--maple-source <目录>` 指定本地字体目录）、`--no-power`、`--no-dns-lock`、`--no-gestures`。
 
 Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz（不依赖 Fusion Icon），提供纯 Zoom 的最大化/还原动画、Grid 贴靠和修补后的标题栏事件窗口。Ubuntu 24.04 / Mint 22 的 Compiz 0.9 目前不受支持，安装脚本会明确拒绝。详见 [docs/10-compiz.md](docs/10-compiz.md)。
 
@@ -66,7 +67,7 @@ Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz
 |---|---|
 | 顶部面板 | 28 px；全局菜单；80% 不透明背景，浅色模式浅底黑字/深色模式深底白字；Apple 图标与文字/图标随主题换色；右侧顺序为通知区 → 时钟 → 主题切换 → 电源 |
 | 主题切换 | 时钟旁月亮/太阳小程序：左键切换 EasySur 浅/深色（不重建面板，面板文字/图标与 Apple 图标一起更新）；右键打开外观设置；壁纸不随主题切换 |
-| 触摸板 | 默认开启自然滚动、两指/边缘水平滚动与轻点点击（tap-to-click）；Podium 启动台可用横向滚动翻页 |
+| 触摸板 | 默认开启自然滚动、两指/边缘水平滚动与轻点点击（tap-to-click）；Podium 启动台可用横向滚动翻页；**三指上滑打开 Compiz 窗口总览、三指下滑退出**（`fruit-gestures` systemd 服务，详见 [docs/02-desktop.md](docs/02-desktop.md)） |
 | 桌面图标 | 默认隐藏主文件夹、计算机、网络、回收站、挂载卷等系统图标；可用 MATE Tweak 调整 |
 | Dock | Plank Reloaded（官方预编译 `.deb`，不编译），Fruit-Light / Fruit-Dark 原创主题，底部居中 48 px，关闭悬停放大 |
 | 启动台 | Podium X11 v0.1.3，`Super+Space`（可选）；读取 MATE 当前壁纸 |
@@ -131,6 +132,7 @@ configs/zsh/zshrc           # 维护用 zsh 配置
 configs/mate/terminal-default.dconf  # mate-terminal 默认 profile（dconf 导出）
 configs/nvim/               # Neovim 配置
 configs/desktop/macbook-terminal-run # 终端包装器
+configs/desktop/fruit-gestures # 触摸板三指手势守护脚本
 configs/browsers/           # Chromium/Chrome/Firefox 策略
 configs/fonts/              # Maple Mono 元数据与 SHA256
 configs/power/              # TLP / mbpfan 默认配置
@@ -138,6 +140,7 @@ configs/dns/                # resolv.conf / NetworkManager DNS 锁定
 configs/keyd/default.conf   # Apple 键盘映射（keyd）
 configs/xbindkeys/          # xbindkeys 自定义按键
 configs/autostart/          # xbindkeys 自启动
+configs/systemd/            # systemd 服务模板（fruit-gestures）
 configs/compiz/             # 可选 Compiz profile
 compiz/                     # 可选 Compiz 层的 gwd / maximizezoom 源码
 panel-applet/src/           # C 写的 MATE 主题切换小程序

@@ -111,6 +111,18 @@ gsettings set org.mate.peripherals-touchpad horizontal-edge-scrolling true
 `gsettings set org.mate.peripherals-touchpad tap-to-click true`，其余行为可用
 `mate-control-center` → 鼠标 → 触摸板调整。
 
+### 三指手势（Compiz Scale）
+
+MATE 线安装 `fruit-gestures` systemd 服务（`scripts/install-gestures.sh`）：以桌面用户运行，
+通过 `SupplementaryGroups=input` 读取触摸板（`bcm5974`）的 libinput 手势。
+
+- 三指上滑：Compiz Scale 未激活时发送 F3 打开窗口总览；
+- 三指下滑：Scale 已激活时发送 Escape 退出；
+- Compiz 未运行时手势不做任何事（与 F3 在未装 Compiz 时无效果一致）；
+- 方向阈值默认 8（环境变量 `FRUIT_SWIPE_THRESHOLD` 可调）；服务日志 `journalctl -u fruit-gestures`；
+- 触摸板设备优先选名称含 `bcm5974` 的节点，可用环境变量 `FRUIT_TOUCHPAD_DEVICE` 强制指定；
+- 安装器默认执行，`--no-gestures` 跳过；卸载用 `scripts/install-gestures.sh --uninstall`。
+
 ## 全局菜单（AppMenu）
 
 - 前端：`mate-applet-appmenu`（Debian 包，vala-panel-appmenu 的 MATE 版，in-process applet，iid `AppmenuAppletFactory::AppmenuApplet`）；
