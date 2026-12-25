@@ -31,6 +31,7 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 7. 安装 Plank Reloaded 官方预编译包，并可选安装 Podium X11（Apache-2.0，仅 x86_64）；Dock 的 Chromium 固定项指向 wrapper；
    检测到 Apple 键盘时安装 **keyd + xbindkeys** 映射（F3 窗口切换、F4 Podium、F9–F11 音量、左 Command→Ctrl、CapsLock 中英文切换）；
    安装 **zsh**（+ autosuggestions/syntax-highlighting 插件）、注入 `~/.zshrc` 并把登录默认 shell 切到 zsh，mate-terminal 新窗口即用 zsh；
+   另可选安装 **neovim 配置 + Lazy 插件树**、**terminal wrapper**、**Chromium/Firefox 策略**、**Maple Mono 字体**、**TLP/mbpfan** 与 **DNS 锁定**；
 8. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
 
 需要输入一次 sudo 密码。安装完成后注销/重新登录一次，让 `/etc/environment` 与自启动项完全生效。
@@ -51,7 +52,9 @@ curl -fsSL https://.../install.sh | sh -s -- --compiz
 也支持 `--compiz --no-apps --no-themes --no-wallpapers --no-panel-plugin --dry-run`。
 
 `--keyboard` 强制安装 Apple 键盘映射，`--no-keyboard` 跳过；不指定时按是否检测到 Apple 内置键盘自动决定。
-`--no-zsh` 保留现有登录 shell，不安装 zsh 配置。
+`--no-zsh` 保留现有登录 shell，不安装 zsh 配置。新增可选开关：`--no-nvim`、
+`--no-terminal-wrapper`（`--terminal-desktop` 才启用 desktop 覆盖）、`--no-browser-policies`、
+`--no-maple`（`--maple-source <目录>` 指定本地字体目录）、`--no-power`、`--no-dns-lock`。
 
 Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz（不依赖 Fusion Icon），提供纯 Zoom 的最大化/还原动画、Grid 贴靠和修补后的标题栏事件窗口。Ubuntu 24.04 / Mint 22 的 Compiz 0.9 目前不受支持，安装脚本会明确拒绝。详见 [docs/10-compiz.md](docs/10-compiz.md)。
 
@@ -74,7 +77,13 @@ Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz
 | 字体 | Inter、Noto Sans CJK；Cascadia Code 可选 |
 | 输入法 | fcitx5 + 拼音/云拼音；`org.mate.interface gtk-im-module=fcitx` |
 | 全局菜单 | `mate-applet-appmenu`（面板小程序）+ `appmenu-gtk3-module`（GTK3）+ `appmenu-registrar`；Chromium 通过专用 wrapper 加载模块 |
-| 终端 | mate-terminal 默认 profile：Cascadia Code 10（无则系统等宽）、深色底 `#1e1e1e`、90×24、16 色调色板（与 XFCE 线 `terminalrc` 同一套）；默认 shell 为 **zsh**（`~/.zshrc` + 两个插件，nvm 块兼容） |
+| 终端 | mate-terminal 默认 profile：`configs/mate/terminal-default.dconf`（Cascadia Code 10、深色底 `#1e1e1e`、90×24、16 色；`use-custom-command=true`、`custom-command=zsh`、`login-shell=true`）；默认 shell 为 **zsh**（`~/.zshrc` + 两个插件，nvm 块兼容） |
+| 编辑器 | Neovim 配置 `configs/nvim/` + 离线 Lazy 插件树 `cache/nvim-lazy/lazy.tar.zst`（7 个插件，SHA256 校验） |
+| 工具 | `/usr/local/bin/macbook-terminal-run` 终端包装（Podium `Terminal=true` 条目用，desktop 覆盖默认关闭） |
+| 浏览器策略 | Chromium/Chrome/Firefox 的主页、百度搜索、`DnsOverHttpsMode=off`、zh-CN |
+| 字体 | Inter、Noto Sans CJK；Cascadia Code 可选；**Maple Mono NF CN**（SIL OFL 1.1，4 个核心字重，`--all` 全 16 个） |
+| 电源/风扇 | TLP 默认配置（`/etc/tlp.d/50-fruit-shell.conf`）；Apple 机器装 mbpfan（58/74/86） |
+| DNS | `lock-dns.sh`：`/etc/resolv.conf` 静态 180.76.76.76 + 8.8.8.8，NetworkManager `dns=none` |
 | 键盘映射 | keyd（F9–F11 音量、左 Command→Ctrl、CapsLock→`Ctrl+Alt+Shift+F12`）+ xbindkeys（F3 `rofi -show window`、F4 `podium-x11 toggle`、组合键切 fcitx5）；检测到 Apple 键盘才装 |
 
 ## 非自由内容策略
@@ -119,6 +128,13 @@ configs/plank/themes/       # Fruit Plank 主题
 configs/icons/              # Caja / MATE 控制中心图标覆盖
 configs/fcitx5/             # 输入法配置
 configs/zsh/zshrc           # 维护用 zsh 配置
+configs/mate/terminal-default.dconf  # mate-terminal 默认 profile（dconf 导出）
+configs/nvim/               # Neovim 配置
+configs/desktop/macbook-terminal-run # 终端包装器
+configs/browsers/           # Chromium/Chrome/Firefox 策略
+configs/fonts/              # Maple Mono 元数据与 SHA256
+configs/power/              # TLP / mbpfan 默认配置
+configs/dns/                # resolv.conf / NetworkManager DNS 锁定
 configs/keyd/default.conf   # Apple 键盘映射（keyd）
 configs/xbindkeys/          # xbindkeys 自定义按键
 configs/autostart/          # xbindkeys 自启动

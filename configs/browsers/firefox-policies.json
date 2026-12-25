@@ -1,0 +1,55 @@
+{
+  "policies": {
+    "Homepage": {
+      "URL": "https://www.hao268.com/",
+      "StartPage": "homepage",
+      "Locked": false
+    },
+    "RequestedLocales": [
+      "zh-CN"
+    ],
+    "SearchEngines": {
+      "Default": "Baidu",
+      "Add": [
+        {
+          "Name": "Baidu",
+          "URLTemplate": "https://www.baidu.com/s?wd={searchTerms}",
+          "Method": "GET",
+          "IconURL": "https://www.baidu.com/favicon.ico",
+          "Alias": "@baidu",
+          "Description": "百度"
+        }
+      ]
+    },
+    "Preferences": {
+      "browser.search.defaultenginename": {
+        "Value": "Baidu",
+        "Status": "locked"
+      },
+      "browser.search.selectedEngine": {
+        "Value": "Baidu",
+        "Status": "locked"
+      },
+      "intl.locale.requested": {
+        "Value": "zh-CN",
+        "Status": "locked"
+      },
+      "browser.tabs.inTitlebar": {
+        "Value": 0,
+        "Status": "default"
+      },
+      "sidebar.revamp": {
+        "Value": true,
+        "Status": "default"
+      },
+      "sidebar.verticalTabs": {
+        "Value": true,
+        "Status": "default"
+      }
+    },
+    "DNSOverHTTPS": {
+      "Enabled": false,
+      "Locked": true
+    }
+  }
+}

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# macbook-terminal-run — 把 CLI 应用放进终端窗口启动。
+# 桌面菜单能处理 Terminal=true；Podium X11 不一定，所以这个包装默认只安装，
+# 需要时由 install-terminal-wrapper.sh --with-desktop 启用 desktop 覆盖。
+set -euo pipefail
+
+[ "$#" -gt 0 ] || exit 0
+
+term="${MACBOOK_TERMINAL:-}"
+if [ -z "$term" ]; then
+  for candidate in mate-terminal xfce4-terminal x-terminal-emulator \
+                   gnome-terminal io.elementary.terminal alacritty foot kitty xterm; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      term="$candidate"
+      break
+    fi
+  done
+fi
+command -v "$term" >/dev/null 2>&1 || exit 127
+
+case "$(basename "$term")" in
+  mate-terminal|gnome-terminal)
+    exec "$term" -- "$@"
+    ;;
+  xfce4-terminal)
+    exec "$term" -x "$@"
+    ;;
+  io.elementary.terminal|pantheon-terminal)
+    exec "$term" -x "$(printf '%q ' "$@")"
+    ;;
+  x-terminal-emulator|alacritty|foot|kitty|xterm)
+    exec "$term" -e "$@"
+    ;;
+  *)
+    exec "$term" "$@"
+    ;;
+esac

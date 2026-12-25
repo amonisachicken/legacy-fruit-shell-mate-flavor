@@ -228,6 +228,7 @@ gsettings set org.mate.Marco.general button-layout 'close,minimize,maximize:'
 | 项 | 值 |
 |---|---|
 | 字体 | `Cascadia Code 10`（未安装则 `Monospace 10`）；关闭“使用系统等宽字体” |
+| Shell | `use-custom-command=true`、`custom-command=zsh`、`login-shell=true`（即 `configs/mate/terminal-default.dconf`，来自目标机当前 default profile 的 dconf 导出） |
 | 颜色 | 前景 `#e6e6e6` / 背景 `#1e1e1e`，同一套 16 色 ANSI 调色板；关闭“使用主题颜色” |
 | 尺寸 | 90×24 |
 | Shell | **zsh**（`install-zsh.sh` 安装并 `chsh` 切换；`~/.zshrc` 含 autosuggestions/syntax-highlighting 与 nvm 块；mate-terminal profile 不写死自定义命令，新窗口即 zsh） |

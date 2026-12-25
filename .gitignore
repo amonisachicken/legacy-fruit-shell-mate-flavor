@@ -1,4 +1,7 @@
-cache/
+cache/*
+!cache/nvim-lazy/
+!cache/nvim-lazy/lazy.tar.zst
+!cache/nvim-lazy/lazy.tar.zst.sha256
 panel-applet/build/
 *.o
 *.so

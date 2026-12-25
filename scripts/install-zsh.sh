@@ -4,8 +4,8 @@
 # 与项目 XFCE 线的 scripts/debian/install-shell.sh 对齐：
 #   * 插件只启用 zsh-autosuggestions / zsh-syntax-highlighting
 #   * 已有 ~/.zshrc 会先备份；其中若有 nvm 初始化块会被保留
-#   * mate-terminal 默认 profile 不覆盖 shell（use-custom-command=false），
-#     因此切完默认 shell 后终端新窗口就是 zsh
+#   * mate-terminal 默认 profile 由 apply-mate.sh 写入（custom-command=zsh），
+#     切完默认 shell 后终端新窗口就是 zsh
 #
 # 以桌面用户运行（内部按需 sudo），支持 --dry-run。
 set -euo pipefail
@@ -73,15 +73,9 @@ else
   ok "默认 shell 已是 $ZSH_BIN"
 fi
 
-# mate-terminal：不要把 shell 写死成自定义命令，让终端用登录用户的默认 shell（现在是 zsh）。
-TP='org.mate.terminal.profile:/org/mate/terminal/profiles/default/'
-if command -v gsettings >/dev/null 2>&1 && gsettings list-keys org.mate.terminal.profile >/dev/null 2>&1; then
-  if [ "$DRY_RUN" -eq 1 ]; then
-    echo "    [dry-run] gsettings set $TP use-custom-command false"
-  else
-    gsettings set "$TP" use-custom-command false 2>/dev/null || true
-  fi
-fi
+# 说明：mate-terminal 的默认 profile 由 apply-mate.sh 从
+# configs/mate/terminal-default.dconf 载入（其中 use-custom-command=true、
+# custom-command='zsh'、login-shell=true）。这里不改 profile，避免与默认配置冲突。
 
 if [ "$DRY_RUN" -eq 0 ]; then
   log "验收"

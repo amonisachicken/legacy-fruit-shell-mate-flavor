@@ -57,20 +57,20 @@ else
 fi
 gset_str org.mate.interface monospace-font-name "$MONO_FONT"
 
-# 终端（mate-terminal）与 XFCE 线 terminalrc 对齐：Cascadia Code 10（无则系统等宽）、
-# 深色底、90x24、同一套 16 色调色板。MATE 的颜色是 #RRRRGGGGBBBB（16 位/通道）。
+# 终端（mate-terminal）默认 profile：以项目 MATE 线默认配置
+# configs/mate/terminal-default.dconf（即目标机当前 default profile 的 dconf 导出）为准，
+# 含字体/配色/90x24、use-custom-command=true + custom-command='zsh' + login-shell=true。
 if gsettings list-keys org.mate.terminal.profile >/dev/null 2>&1; then
-  TP='org.mate.terminal.profile:/org/mate/terminal/profiles/default/'
-  gset "$TP" use-system-font false
-  gset_str "$TP" font "$MONO_FONT"
-  gset "$TP" use-theme-colors false
-  gset_str "$TP" foreground-color '#E6E6E6E6E6E6'
-  gset_str "$TP" background-color '#1E1E1E1E1E1E'
-  gset_str "$TP" palette '#1E1E1E1E1E1E:#C5C50F0F1F1F:#1313A1A10E0E:#C1C19C9C0000:#00003737DADA:#888817179898:#3A3A9696DDDD:#E6E6E6E6E6E6:#767676767676:#E7E748485656:#1616C6C60C0C:#F9F9F1F1A5A5:#3B3B7878FFFF:#B4B400009E9E:#6161D6D6D6D6:#F2F2F2F2F2F2'
-  gset "$TP" bold-color-same-as-fg true
-  gset "$TP" use-custom-default-size true
-  gset "$TP" default-size-columns 90
-  gset "$TP" default-size-rows 24
+  if [ -f "$CONFIG/mate/terminal-default.dconf" ]; then
+    if [ "${DRY_RUN:-0}" -eq 1 ]; then
+      printf '    [dry-run] dconf load /org/mate/terminal/profiles/default/ < %s\n' \
+        "$CONFIG/mate/terminal-default.dconf"
+    elif command -v dconf >/dev/null 2>&1; then
+      dconf load /org/mate/terminal/profiles/default/ < "$CONFIG/mate/terminal-default.dconf"
+    else
+      warn "缺少 dconf 命令，跳过 mate-terminal profile"
+    fi
+  fi
 fi
 
 # 光标主题在 MATE 的独立 schema 里（不在 org.mate.interface）。

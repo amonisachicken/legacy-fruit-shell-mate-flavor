@@ -1,0 +1,18 @@
+[/]
+allow-bold=false
+background-color='#1E1E1E1E1E1E'
+bold-color='#000000000000'
+bold-color-same-as-fg=true
+custom-command='zsh'
+default-size-columns=90
+default-size-rows=24
+font='Cascadia Code 10'
+foreground-color='#E6E6E6E6E6E6'
+login-shell=true
+palette='#1E1E1E1E1E1E:#C5C50F0F1F1F:#1313A1A10E0E:#C1C19C9C0000:#00003737DADA:#888817179898:#3A3A9696DDDD:#E6E6E6E6E6E6:#767676767676:#E7E748485656:#1616C6C60C0C:#F9F9F1F1A5A5:#3B3B7878FFFF:#B4B400009E9E:#6161D6D6D6D6:#F2F2F2F2F2F2'
+title='Terminal'
+use-custom-command=true
+use-custom-default-size=true
+use-system-font=false
+use-theme-colors=false
+visible-name='Default'

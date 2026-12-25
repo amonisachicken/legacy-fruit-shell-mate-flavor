@@ -7,6 +7,7 @@
 #   ./scripts/install.sh --compiz        # optional Compiz layer
 #   ./scripts/install.sh --keyboard      # 强制安装 Apple 键盘映射（keyd + xbindkeys）
 #   ./scripts/install.sh --no-zsh        # 保留现有登录 shell，不装 zsh 配置
+#   ./scripts/install.sh --no-nvim --no-maple --no-power --no-dns-lock
 #   ./scripts/install.sh --dry-run
 #
 # Run as a normal user; calls sudo internally when needed.
@@ -19,6 +20,12 @@ WITH_DOCK=1 WITH_FCITX=1 WITH_APPLY=1 WITH_PLUGIN=1
 WITH_COMPIZ=0
 WITH_KEYBOARD=""   # 空 = 自动（检测到 Apple 键盘才装）
 WITH_ZSH=1
+WITH_NVIM=1
+WITH_WRAPPER=1 WRAPPER_DESKTOP=0
+WITH_POLICIES=1
+WITH_MAPLE=1 MAPLE_SOURCE=""
+WITH_POWER=1
+WITH_DNSLOCK=1
 DRY_RUN=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -35,8 +42,16 @@ while [ $# -gt 0 ]; do
     --keyboard) WITH_KEYBOARD=1 ;;
     --no-keyboard) WITH_KEYBOARD=0 ;;
     --no-zsh) WITH_ZSH=0 ;;
+    --no-nvim) WITH_NVIM=0 ;;
+    --no-terminal-wrapper) WITH_WRAPPER=0 ;;
+    --terminal-desktop) WRAPPER_DESKTOP=1 ;;
+    --no-browser-policies) WITH_POLICIES=0 ;;
+    --no-maple) WITH_MAPLE=0 ;;
+    --maple-source) MAPLE_SOURCE="${2:-}"; shift ;;
+    --no-power) WITH_POWER=0 ;;
+    --no-dns-lock) WITH_DNSLOCK=0 ;;
     --dry-run) DRY_RUN=1 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) die "未知参数：$1" ;;
   esac
   shift
@@ -102,6 +117,44 @@ if [ "$WITH_ZSH" -eq 1 ]; then
   "$REPO_DIR/scripts/install-zsh.sh" "${args[@]}"
 else
   log "跳过 zsh 配置（--no-zsh）"
+fi
+if [ "$WITH_NVIM" -eq 1 ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  "$REPO_DIR/scripts/install-nvim.sh" "${args[@]}"
+else
+  log "跳过 Neovim 配置（--no-nvim）"
+fi
+if [ "$WITH_WRAPPER" -eq 1 ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  [ "$WRAPPER_DESKTOP" -eq 1 ] && args+=(--with-desktop)
+  "$REPO_DIR/scripts/install-terminal-wrapper.sh" "${args[@]}"
+else
+  log "跳过 terminal wrapper（--no-terminal-wrapper）"
+fi
+if [ "$WITH_POLICIES" -eq 1 ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  "$REPO_DIR/scripts/install-browser-policies.sh" "${args[@]}"
+else
+  log "跳过浏览器策略（--no-browser-policies）"
+fi
+if [ "$WITH_MAPLE" -eq 1 ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  [ -n "$MAPLE_SOURCE" ] && args+=(--source "$MAPLE_SOURCE")
+  "$REPO_DIR/scripts/install-maple-font.sh" "${args[@]}"
+else
+  log "跳过 Maple Mono 字体（--no-maple）"
+fi
+if [ "$WITH_POWER" -eq 1 ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  "$REPO_DIR/scripts/install-power.sh" "${args[@]}"
+else
+  log "跳过 TLP/mbpfan（--no-power）"
+fi
+if [ "$WITH_DNSLOCK" -eq 1 ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  "$REPO_DIR/scripts/lock-dns.sh" "${args[@]}"
+else
+  log "跳过 DNS 锁定（--no-dns-lock）"
 fi
 if [ "$WITH_APPLY" -eq 1 ] && [ "$DRY_RUN" -eq 0 ]; then
   "$REPO_DIR/scripts/apply-mate.sh" --mode "$MODE"
