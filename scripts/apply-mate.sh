@@ -138,6 +138,35 @@ EOF
   fi
 fi
 
+# Caja 前进/后退按钮只显示图标：GtkUIManager 把 UI XML 里的 toolitem
+# name 作为 widget name，因此可以只用 CSS 隐藏 #Back/#Forward 的 label。
+# 不用改 org.mate.interface toolbar-style（那会同时影响所有工具栏）。
+if [ "${DRY_RUN:-0}" -eq 1 ]; then
+  printf '    [dry-run] 确保 %s 含 Caja 前进/后退隐藏标签规则\n' "$GTK3_CSS"
+else
+  mkdir -p "$GTK3_DIR"
+  if ! grep -q 'legacy-fruit-shell caja toolbar labels' "$GTK3_CSS" 2>/dev/null; then
+    {
+      if [ -s "$GTK3_CSS" ]; then printf '\n'; fi
+      cat <<'EOF'
+/* >>> legacy-fruit-shell caja toolbar labels >>> */
+/* Caja 前进/后退按钮只显示图标，不显示文字标签。
+   Back/Forward 是 GtkUIManager 以 UI XML 的 name 命名的 toolbutton，
+   所以只需要 GTK CSS 覆盖，不需要编译 Caja。 */
+toolbar #Back label,
+toolbar #Forward label {
+    font-size: 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+}
+/* <<< legacy-fruit-shell caja toolbar labels <<< */
+EOF
+    } >> "$GTK3_CSS"
+  fi
+fi
+
 # ---------------------------------------------------------------- 窗口管理器（Marco）
 log "Marco 主题：$THEME（metacity-1）"
 gset_str org.mate.Marco.general theme "$THEME"

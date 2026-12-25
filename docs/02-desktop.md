@@ -45,6 +45,29 @@ gsettings set org.mate.caja.desktop volumes-visible false
 因此桌面上的文件/文件夹仍由 Caja 显示，只是不再出现上述系统快捷图标。
 也可以直接运行 `mate-tweak` → 桌面，重新勾选需要的图标。
 
+## Caja 工具栏
+
+Caja 的“后退 / 前进”按钮标签由 `GtkUIManager` 创建的 toolbutton 承担。
+UI XML 中的 toolitem 名称会成为 GTK widget 名，所以可以直接用用户级 GTK CSS
+只隐藏这两个按钮的文字，不需要重新编译 Caja，也不必修改全局工具栏样式：
+
+```css
+/* ~/.config/gtk-3.0/gtk.css，由 scripts/apply-mate.sh 幂等追加 */
+toolbar #Back label,
+toolbar #Forward label {
+    font-size: 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+}
+```
+
+- 仅隐藏 Back/Forward 文字；`图标视图` 等其它工具栏标签不受影响；
+- 不使用 `org.mate.interface toolbar-style=icons`，因为那会隐藏所有 MATE 应用工具栏的标签；
+- GTK 不会在运行中重新加载用户 `gtk.css`，重启 Caja 或重新登录后生效（`caja --quit` 后再次启动也可）；
+- 已在 Caja 1.26.4 实测。
+
 ## 触摸板
 
 `apply-mate.sh` 会启用 MATE 触摸板的水平滚动：
