@@ -132,6 +132,15 @@ EOF
   for app in firefox thunderbird; do
     [ -f "/usr/share/applications/$app.desktop" ] && add_item "$app" "/usr/share/applications/$app.desktop"
   done
+  # Chromium 若已安装，固定到 Dock 的启动项必须指向 wrapper 桌面文件；
+  # 指向 /usr/share/applications/chromium.desktop 的旧项会走 /usr/bin/chromium 并段错误。
+  if [ -x /usr/bin/chromium ]; then
+    if [ -f /usr/local/share/applications/chromium.desktop ]; then
+      add_item chromium /usr/local/share/applications/chromium.desktop
+    elif [ -f /usr/share/applications/chromium.desktop ]; then
+      add_item chromium /usr/share/applications/chromium.desktop
+    fi
+  fi
   add_item mate-terminal /usr/share/applications/mate-terminal.desktop
   add_item mate-system-monitor /usr/share/applications/mate-system-monitor.desktop
   add_item mate-control-center "$HOME/.local/share/applications/mate-control-center.desktop"

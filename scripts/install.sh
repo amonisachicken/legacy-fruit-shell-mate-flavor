@@ -60,6 +60,10 @@ if [ "$WITH_PLUGIN" -eq 1 ]; then
   args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
   "$REPO_DIR/scripts/install-panel-applet.sh" "${args[@]}"
 fi
+if [ "$DRY_RUN" -eq 1 ] || [ -x /usr/bin/chromium ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  sudo "$REPO_DIR/scripts/install-chromium-wrapper.sh" "${args[@]}"
+fi
 if [ "$WITH_DOCK" -eq 1 ]; then
   args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
   "$REPO_DIR/scripts/install-dock.sh" "${args[@]}"
@@ -67,10 +71,6 @@ fi
 if [ "$WITH_FCITX" -eq 1 ]; then
   args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
   "$REPO_DIR/scripts/install-fcitx5.sh" "${args[@]}"
-fi
-if [ "$DRY_RUN" -eq 1 ] || [ -x /usr/bin/chromium ]; then
-  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
-  sudo "$REPO_DIR/scripts/install-chromium-wrapper.sh" "${args[@]}"
 fi
 if [ "$WITH_APPLY" -eq 1 ] && [ "$DRY_RUN" -eq 0 ]; then
   "$REPO_DIR/scripts/apply-mate.sh" --mode "$MODE"

@@ -103,7 +103,9 @@ Chromium 156 在 Debian 13 上，如果 `appmenu-gtk-module` 同时从
   - 内存小于 2.5 GiB 时额外加 `--renderer-process-limit=2 --disable-features=BackForwardCache`；
   - 使用中文界面 `--lang=zh-CN`。
 - `/usr/local/share/applications/chromium.desktop`：桌面菜单/Plank/Podium 通过 wrapper 启动，
-  `Exec=/usr/local/bin/chromium %U`。
+  `Exec=/usr/local/bin/chromium %U`；
+- 安装器先装 wrapper 再启动 Dock/Podium；如果已安装 Chromium，Dock 的 Chromium 固定项也指向
+  wrapper 桌面文件（不会使用 `/usr/share/applications/chromium.desktop` 的 `/usr/bin/chromium`）。
 
 这样普通 GTK 应用仍从 `settings.ini` 加载全局菜单模块，Chromium 只走 `GTK_MODULES`，
 两者不会重复加载。验证：

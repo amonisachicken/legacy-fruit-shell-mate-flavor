@@ -25,9 +25,9 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 2. 克隆仓库到 `~/.local/share/legacy-fruit-shell-mate-flavor`；
 3. 用 apt 安装 fcitx5、MATE 组件、`mate-tweak`、`mate-applet-appmenu`、`appmenu-gtk3-module`、`appmenu-registrar`、面板小程序编译依赖等；
 4. 从上游下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）和 WhiteSur 图标（GPL-3.0）；
-5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；安装 Plank Reloaded 官方预编译包；
-6. 可选安装 Podium X11 启动台（Apache-2.0，仅 x86_64）；
-7. 如果系统已有 Chromium，安装 `/usr/local/bin/chromium` wrapper 与桌面覆盖，避免全局菜单模块重复加载导致 Chromium 段错误；
+5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；
+6. 如果系统已有 Chromium，安装 `/usr/local/bin/chromium` wrapper 与桌面覆盖，避免全局菜单模块重复加载导致 Chromium 段错误；
+7. 安装 Plank Reloaded 官方预编译包，并可选安装 Podium X11（Apache-2.0，仅 x86_64）；Dock 的 Chromium 固定项指向 wrapper；
 8. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
 
 需要输入一次 sudo 密码。安装完成后注销/重新登录一次，让 `/etc/environment` 与自启动项完全生效。

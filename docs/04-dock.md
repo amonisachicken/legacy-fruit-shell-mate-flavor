@@ -8,8 +8,8 @@
 - 主题：`configs/plank/themes/Fruit-{Light,Dark}`（本项目原创，MIT）安装到
   `~/.local/share/plank/themes/`；
 - 位置：底部居中；图标 48 px；**关闭悬停放大**（`zoom-enabled false`）；
-- 固定项：Caja、Podium（可选）、浏览器（如已安装）、MATE 终端、系统监视器、
-  MATE 控制中心、回收站；
+- 固定项：Caja、Podium（可选）、Chromium（如已安装，走 wrapper 桌面文件）、
+  Firefox / Thunderbird（如已安装）、MATE 终端、系统监视器、MATE 控制中心、回收站；
 - 启动：`~/.config/autostart/plank.desktop`（`OnlyShowIn=MATE;`）。
 
 Plank Reloaded 与发行版 `plank` 冲突，但用户配置、dockitem 和主题路径保持兼容。
