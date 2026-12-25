@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+NoDisplay=false
+Name=MATE Control Center
+GenericName=Control Center
+Comment=The MATE control center
+Icon=org.mate.control-center
+Exec=mate-control-center
+Terminal=false
+Categories=System;Settings;
+X-MATE-Bugzilla-Bugzilla=MATE
+X-MATE-Bugzilla-Component=general
+StartupNotify=true
+Actions=appearance;about;
+
+[Desktop Action appearance]
+Name=Appearance
+Exec=mate-appearance-properties
+Icon=preferences-desktop-theme

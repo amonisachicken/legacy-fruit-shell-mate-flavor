@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=系统菜单
+Name[en]=System Menu
+Comment=关机、重启、注销
+Comment[en]=Shutdown, restart, log out
+Exec=mate-session-save --shutdown-dialog
+Icon=system-shutdown
+Terminal=false
+NoDisplay=true
+StartupNotify=false
+Categories=System;

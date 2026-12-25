@@ -1,0 +1,69 @@
+# Legacy Fruit Shell — MATE panel layout
+# 28 px top bar:
+#   [apple menu] [global menu] ......... [notification area] [clock] [theme toggle] [power]
+#
+# Keys are validated by mate-panel's panel-layout parser (mate-panel 1.26/1.27):
+# toplevel: screen/monitor/expand/orientation/size/...
+# object:   object-type/toplevel-id/position/relative-to-edge/locked/
+#           applet-iid/use-custom-icon/custom-icon/use-menu-path/menu-path/
+#           launcher-location/action-type/has-arrow
+# NOTE: pack-type / pack-index are NOT supported on this version (panel logs
+# "Unknown key"), so right-aligned items use relative-to-edge=end + position.
+
+[Toplevel top]
+expand=true
+orientation=top
+size=28
+
+[Object apple-menu]
+object-type=menu
+toplevel-id=top
+position=0
+relative-to-edge=start
+use-custom-icon=true
+custom-icon=/usr/share/icons/hicolor/scalable/apps/fruit-start.svg
+use-menu-path=true
+menu-path=applications:/
+has-arrow=false
+locked=true
+
+[Object appmenu]
+object-type=applet
+applet-iid=AppmenuAppletFactory::AppmenuApplet
+toplevel-id=top
+position=30
+relative-to-edge=start
+locked=true
+
+[Object notification-area]
+object-type=applet
+applet-iid=NotificationAreaAppletFactory::NotificationArea
+toplevel-id=top
+position=0
+relative-to-edge=end
+locked=true
+
+[Object clock]
+object-type=applet
+applet-iid=ClockAppletFactory::ClockApplet
+toplevel-id=top
+position=10
+relative-to-edge=end
+locked=true
+
+[Object fruit-toggle]
+object-type=applet
+applet-iid=FruitThemeToggleAppletFactory::FruitThemeToggle
+toplevel-id=top
+position=20
+relative-to-edge=end
+locked=true
+
+[Object power-menu]
+object-type=launcher
+launcher-location=/usr/share/applications/fruit-power.desktop
+has-arrow=false
+toplevel-id=top
+position=30
+relative-to-edge=end
+locked=true

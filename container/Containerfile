@@ -1,0 +1,70 @@
+# Debian 13 (trixie) + MATE 1.26/1.27 test desktop for Legacy Fruit Shell (MATE flavor).
+#
+# Two ways in:
+#   * RDP   — xrdp/xorgxrdp on 127.0.0.1:13393, session = mate-session
+#   * headless — `container/up.sh` starts Xvfb + a private dbus session and
+#     screenshots the whole screen with python3-gi (no display manager needed)
+#
+# No systemd inside; entrypoint.sh starts the dbus system bus and the xrdp
+# daemons by hand, same trick as the XFCE-era container.
+FROM docker.io/library/debian:trixie-slim
+
+# deb.debian.org is unusably slow from this network; the Tsinghua mirror is not.
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/*; do \
+        [ -f "$f" ] && sed -i 's|deb.debian.org|mirrors.tuna.tsinghua.edu.cn|g' "$f"; \
+    done; true
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=zh_CN.UTF-8 \
+    LANGUAGE=zh_CN:zh
+
+# mate-desktop-environment-core  = mate-session / mate-panel / marco / caja /
+#                                  mate-settings-daemon / mate-control-center
+# mate-applet-appmenu          = the AppMenu (global menu) panel applet
+# appmenu-gtk-module             = GTK2/3 menu bar -> DBus export
+# appmenu-registrar              = com.canonical.AppMenu.Registrar service
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        dbus dbus-x11 dbus-bin dconf-gsettings-backend dconf-cli gsettings-desktop-schemas \
+        xorg xserver-xorg-core xserver-xorg-legacy xorgxrdp xrdp xvfb \
+        xauth x11-xserver-utils xdotool x11-utils sudo \
+        mate-desktop-environment-core mate-panel mate-applets mate-utils \
+        mate-applet-appmenu mate-applet-brisk-menu mate-screensaver \
+        marco caja caja-common mate-terminal \
+        plank appmenu-gtk3-module appmenu-registrar \
+        pluma featherpad \
+        build-essential pkg-config libgtk-3-dev libmate-panel-applet-dev \
+        git curl wget ca-certificates xz-utils \
+        python3 python3-gi gir1.2-gtk-3.0 \
+        locales fonts-noto-cjk fonts-noto-color-emoji fonts-inter fonts-cascadia-code \
+        fcitx5 fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 im-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# Chinese locale (also what the installer's clock format expects).
+RUN sed -i 's/^# *zh_CN.UTF-8 UTF-8/zh_CN.UTF-8 UTF-8/' /etc/locale.gen \
+    && locale-gen \
+    && update-locale LANG=zh_CN.UTF-8 \
+    && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
+    && echo Asia/Shanghai > /etc/timezone
+
+# debian:trixie-slim strips /usr/share/locale via dpkg's path-exclude, so the
+# desktop would come up in English. restore-locales.sh re-extracts the
+# translations of every installed package.
+COPY restore-locales.sh /tmp/restore-locales.sh
+RUN bash /tmp/restore-locales.sh && rm -f /tmp/restore-locales.sh
+
+# The panel wants to know it is a MATE session even when started by hand.
+RUN mkdir -p /etc/dconf/db/local.d && printf \
+    '[org/mate/panel]\nlocked-down=false\n' > /etc/dconf/db/local.d/00-fruit \
+    && dconf update
+
+RUN useradd -m -s /bin/bash -G audio,video,render,users pantheon \
+    && echo 'pantheon:mate' | chpasswd \
+    && echo 'pantheon ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/pantheon \
+    && chmod 440 /etc/sudoers.d/pantheon
+
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY startwm.sh /etc/xrdp/startwm.sh
+RUN chmod 755 /usr/local/bin/entrypoint.sh /etc/xrdp/startwm.sh
+
+EXPOSE 3389
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

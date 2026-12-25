@@ -1,0 +1,14 @@
+[Applet Factory]
+Id=FruitThemeToggleAppletFactory
+InProcess=false
+Location=/usr/libexec/mate-panel/fruit-theme-toggle-applet
+Name=Fruit Theme Toggle Factory
+Description=Factory for the Fruit theme toggle applet
+
+[FruitThemeToggle]
+Name=Fruit 主题切换
+Name[zh_CN]=Fruit 主题切换
+Description=左键切换浅色/深色；右键打开外观设置
+Description[zh_CN]=左键切换浅色/深色；右键打开外观设置
+Icon=weather-clear-night
+Platforms=X11;

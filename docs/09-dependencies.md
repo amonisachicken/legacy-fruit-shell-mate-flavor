@@ -1,0 +1,59 @@
+# 依赖与许可证结构
+
+## 分层
+
+```text
+我们的代码（MIT）
+├── MATE 配置 / 面板布局 / 脚本
+├── 主题切换面板小程序（C）
+├── Fruit Plank 主题（原创）
+├── 可选壁纸资产（不设默认、不随主题切换）
+└── Caja / MATE 控制中心图标覆盖（WhiteSur 衍生，GPL-3.0）
+
+安装时获取（自由许可）
+├── EasySur v1.2.0（GTK + Metacity）MIT
+├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
+├── Podium X11 v0.1.2              Apache-2.0（可选，仅 x86_64）
+└── MATE / Plank / fcitx5          GPL/LGPL（apt）
+```
+
+## apt 包（install-apps.sh）
+
+核心：`libgtk-4-1`、`dconf-cli`、`gsettings-desktop-schemas`、`xdotool`、`wmctrl`、
+`desktop-file-utils`、`hicolor-icon-theme`、`build-essential`、`pkg-config`、
+`libgtk-3-dev`、`libmate-panel-applet-dev`、`curl`、`ca-certificates`、`git`、`xz-utils`、
+`pavucontrol`、`fcitx5`、`fcitx5-chinese-addons`、`fcitx5-config-qt`、
+`fcitx5-frontend-gtk3`、`fcitx5-frontend-gtk4`、`fonts-inter`、`fonts-noto-cjk`、
+`mate-desktop-environment-core`、`mate-panel`、`marco`、`caja`、`mate-control-center`、
+`mate-applet-appmenu`、`mate-utils`、`mate-screensaver`、`mate-terminal`、
+`mate-power-manager`、`mate-notification-daemon`、`mate-system-monitor`、
+`featherpad`、`pluma`、`plank`、`appmenu-gtk3-module`、`appmenu-registrar`、
+`python3`、`python3-gi`、`gir1.2-gtk-3.0`。
+
+可选：`fonts-cascadia-code`、`fonts-noto-color-emoji`、`fcitx5-frontend-qt5`、`fcitx5-frontend-qt6`。
+
+## 上游资产（安装时下载，SHA256 校验）
+
+| 组件 | URL | 版本 | 许可 | SHA256 |
+|---|---|---|---|---|
+| EasySur | `https://github.com/amonisachicken/easysur-gtk-theme/releases/download/v1.2.0/EasySur-v1.2.0-themes.tar.xz` | v1.2.0 | MIT | `506ec6cd436402a1587a4b2dcc657a04034d90d6b3c27d6bbdb88c5cb712bd2b` |
+| WhiteSur 图标 | `https://codeload.github.com/vinceliuice/WhiteSur-icon-theme/tar.gz/refs/tags/2026-09-10` | 2026-09-10 | GPL-3.0 | `406c9cd59705583f1754b0eaca96cc48bafda042b88ef143f16d8ae1820ecd95` |
+| Podium X11 | `https://github.com/amonisachicken/podium-x11/releases/download/v0.1.2/podium-x11-x86_64-linux.tar.gz` | v0.1.2 | Apache-2.0 | `db72faf81e2d9ac3ef51dd5719d763350f75ca00feaa683ecc8ede78e2fe3d03` |
+
+缓存目录：`/var/cache/legacy-fruit-shell`（可用 `LEGACY_FRUIT_CACHE` 覆盖）、
+Podium 在 `~/.cache/legacy-fruit-shell/`。
+
+## 明确排除
+
+- Apple 的 macOS / Mojave 壁纸（版权归 Apple）；
+- Microsoft Windows 字体（只在授权设备上使用），本项目用 Inter / Noto Sans CJK；
+- SF Pro（不可再分发）；
+- `x64Bits/plank-themes`（上游无许可证）；
+- 预编译第三方二进制（Podium 运行时从官方 release 下载）。
+
+## 许可文件
+
+- `LICENSE`：MIT（脚本、配置、原创 Plank 主题、壁纸、面板小程序）
+- `LICENSES/GPL-3.0.txt`：GPL-3.0 全文
+- `configs/icons/NOTICE.md`：图标衍生出处
+- `THIRD_PARTY_LICENSES.md`：上游组件许可汇总

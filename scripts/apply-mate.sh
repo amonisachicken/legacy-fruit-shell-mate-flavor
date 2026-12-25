@@ -1,0 +1,227 @@
+#!/usr/bin/env bash
+# 把 Fruit Shell 的 MATE 外观 / 面板 / 窗口装饰 / 快捷键应用到当前会话。
+# 壁纸完全不参与：保持 MATE 桌面当前设置。
+# 以桌面用户运行，不要 sudo。
+set -euo pipefail
+. "$(dirname "$0")/lib/common.sh"
+
+MODE=light
+RESTART_PANEL=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mode) MODE="${2:-light}"; shift ;;
+    --light) MODE=light ;;
+    --dark) MODE=dark ;;
+    --no-restart) RESTART_PANEL=0 ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    *) die "未知参数：$1" ;;
+  esac
+  shift
+done
+case "$MODE" in light|dark) ;; *) die "--mode 只能是 light 或 dark" ;; esac
+
+[ "$(id -u)" -ne 0 ] || die "请以桌面用户运行（不要 sudo）"
+require_x11
+# 从 SSH/脚本里启动 Plank 时它靠这两个变量判断会话类型。
+export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-x11}"
+export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-MATE}"
+
+if [ "$MODE" = dark ]; then
+  THEME=EasySur-Dark
+  ICONS=WhiteSur-dark
+  PLANK_THEME="Fruit-Dark"
+else
+  THEME=EasySur-Light
+  ICONS=WhiteSur-light
+  PLANK_THEME="Fruit-Light"
+fi
+
+mkdir -p "$HOME/.cache"
+
+log "主题：$THEME / 图标：$ICONS"
+
+# ---------------------------------------------------------------- 字体与 GTK
+gset_str org.mate.interface gtk-theme "$THEME"
+gset_str org.mate.interface icon-theme "$ICONS"
+gset_str org.mate.interface font-name 'Inter 10'
+gset_str org.mate.interface document-font-name 'Inter 10'
+if fc-list 2>/dev/null | grep -qi 'Cascadia Code'; then
+  MONO_FONT='Cascadia Code 10'
+else
+  MONO_FONT='Monospace 10'
+fi
+gset_str org.mate.interface monospace-font-name "$MONO_FONT"
+# 光标主题在 MATE 的独立 schema 里（不在 org.mate.interface）。
+gset_str org.mate.peripherals-mouse cursor-theme 'Adwaita'
+# 字体渲染：dpi 96 / 灰度抗锯齿 / slight hinting / RGB 顺序。
+gset org.mate.font-rendering dpi 96.0
+gset_str org.mate.font-rendering antialiasing 'rgba'
+gset_str org.mate.font-rendering hinting 'slight'
+gset_str org.mate.font-rendering rgba-order 'rgb'
+
+# GTK 客户端装饰（Chromium 等）也用左侧交通灯：关、最小化、最大化。
+gset_str org.mate.interface gtk-decoration-layout 'close,minimize,maximize:'
+
+# 全局菜单与输入法（MATE 的 XSettings 侧开关）。
+gset org.mate.interface gtk-shell-shows-app-menu true
+gset org.mate.interface gtk-shell-shows-menubar true
+gset_str org.mate.interface gtk-im-module 'fcitx'
+
+# GTK3 全局菜单模块：写 ~/.config/gtk-3.0/settings.ini（合并已有值），
+# 避免依赖登录时注入 GTK_MODULES；XSettings 不发布 Gtk/Modules，不会被覆盖。
+GTK3_DIR="$HOME/.config/gtk-3.0"
+GTK3_INI="$GTK3_DIR/settings.ini"
+if [ "${DRY_RUN:-0}" -eq 1 ]; then
+  printf '    [dry-run] 确保 %s 含 gtk-modules=appmenu-gtk-module\n' "$GTK3_INI"
+else
+  mkdir -p "$GTK3_DIR"
+  tmp_ini="$(mktemp)"
+  if [ -f "$GTK3_INI" ]; then
+    if grep -q '^\[Settings\]' "$GTK3_INI"; then
+      if grep -q '^gtk-modules=' "$GTK3_INI"; then
+        awk '/^gtk-modules=/ && $0 !~ /appmenu-gtk-module/ { print $0 ":appmenu-gtk-module"; next } { print }' \
+          "$GTK3_INI" > "$tmp_ini"
+      else
+        awk '{ print } /^\[Settings\]/ && !done { print "gtk-modules=appmenu-gtk-module"; done=1 }' \
+          "$GTK3_INI" > "$tmp_ini"
+      fi
+    else
+      { cat "$GTK3_INI"; printf '\n[Settings]\ngtk-modules=appmenu-gtk-module\n'; } > "$tmp_ini"
+    fi
+  else
+    printf '[Settings]\ngtk-modules=appmenu-gtk-module\n' > "$tmp_ini"
+  fi
+  mv "$tmp_ini" "$GTK3_INI"
+fi
+
+# ---------------------------------------------------------------- 窗口管理器（Marco）
+log "Marco 主题：$THEME（metacity-1）"
+gset_str org.mate.Marco.general theme "$THEME"
+gset_str org.mate.Marco.general titlebar-font 'Inter Bold 10'
+gset org.mate.Marco.general titlebar-uses-system-font false
+gset_str org.mate.Marco.general button-layout 'close,minimize,maximize:'
+gset_str org.mate.Marco.general action-double-click-titlebar 'toggle_maximize'
+gset org.mate.Marco.general compositing-manager true
+gset org.mate.Marco.general allow-tiling true
+gset org.mate.Marco.general allow-top-tiling true
+gset org.mate.Marco.general allow-tile-cycling true
+gset org.mate.Marco.general center-new-windows true
+gset org.mate.Marco.general num-workspaces 4
+gset org.mate.Marco.workspace-names name-1 "'桌面 1'"
+gset org.mate.Marco.workspace-names name-2 "'桌面 2'"
+gset org.mate.Marco.workspace-names name-3 "'桌面 3'"
+gset org.mate.Marco.workspace-names name-4 "'桌面 4'"
+
+# ---------------------------------------------------------------- 快捷键
+# 不碰 <Super>/<Mod4>：Podium 的 Super+Space 靠 XGrabKey，多余的 Super grab
+# 会让启动台收不到按键。
+#   Print → 全屏截图；Shift+Print → 区域截图；Ctrl+Alt+T → 终端。
+gset_str org.mate.Marco.keybinding-commands command-9 'mate-screenshot'
+gset_str org.mate.Marco.global-keybindings run-command-9 'Print'
+gset_str org.mate.Marco.keybinding-commands command-10 'mate-screenshot --area'
+gset_str org.mate.Marco.global-keybindings run-command-10 '<Shift>Print'
+gset_str org.mate.Marco.keybinding-commands command-11 'mate-terminal'
+gset_str org.mate.Marco.global-keybindings run-command-11 '<Primary><Alt>t'
+
+# ---------------------------------------------------------------- 面板
+log "应用面板布局（fruit）"
+if gsettings list-keys org.mate.panel >/dev/null 2>&1; then
+  if [ "$RESTART_PANEL" -eq 1 ]; then
+    # 用 gsettings 写 default-layout 再 --reset：mate-panel --layout 在部分
+    # 版本里只打印消息、不落盘（已在 1.27.1 上实测）。
+    gset_str org.mate.panel default-layout 'fruit'
+    gset org.mate.panel locked-down false
+    gset org.mate.panel enable-sni-support true
+    pkill -x mate-panel 2>/dev/null || true
+    sleep 1
+    mate-panel --reset >/dev/null 2>&1 || true
+    sleep 1
+    if ! pgrep -x mate-panel >/dev/null; then
+      nohup mate-panel >"$HOME/.cache/fruit-shell-panel.log" 2>&1 &
+      sleep 3
+    fi
+    # reset 之后重新确认全局键（reset 主要清面板对象列表，但保险起见）
+    gset org.mate.panel enable-sni-support true
+    gset org.mate.panel locked-down false
+    object_ids="$(gsettings get org.mate.panel object-id-list)"
+    if printf '%s' "$object_ids" | grep -q 'fruit-toggle'; then
+      ok "面板布局已加载（apple 菜单 / 全局菜单 / 托盘 / 时钟 / 主题部件 / 电源）"
+    else
+      warn "面板对象列表不完整：$object_ids（注销重登后应恢复）"
+    fi
+    # 时钟：中文单行格式（MATE 不支持 XFCE 的双行排版）
+    if command -v gsettings >/dev/null 2>&1; then
+      CLOCK_FMT="$(clock_format)"
+      gsettings set "org.mate.panel.applet.clock:/org/mate/panel/objects/clock/prefs/" \
+        format "'custom'" 2>/dev/null || true
+      gsettings set "org.mate.panel.applet.clock:/org/mate/panel/objects/clock/prefs/" \
+        custom-format "'$CLOCK_FMT'" 2>/dev/null || true
+    fi
+  else
+    ok "快速切换：不重建面板"
+  fi
+fi
+
+# appmenu-registrar 不会随 GTK 模块自动激活（模块只监听名字），显式拉起并自启动。
+REGISTRAR=/usr/libexec/vala-panel/appmenu-registrar
+if [ -x "$REGISTRAR" ]; then
+  mkdir -p "$HOME/.config/autostart"
+  cat > "$HOME/.config/autostart/appmenu-registrar.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=AppMenu Registrar
+Comment=Exports GTK menus to the global menu applet
+Exec=/usr/libexec/vala-panel/appmenu-registrar --gapplication-service
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=MATE;
+EOF
+  if ! pgrep -x appmenu-registr >/dev/null; then
+    nohup "$REGISTRAR" --gapplication-service >"$HOME/.cache/fruit-shell-appmenu.log" 2>&1 &
+    sleep 1
+  fi
+fi
+
+# ---------------------------------------------------------------- Plank
+if command -v plank >/dev/null 2>&1; then
+  S="net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/"
+  if gsettings list-keys "$S" >/dev/null 2>&1; then
+    gsettings set "$S" zoom-enabled false 2>/dev/null || true
+    gsettings set "$S" icon-size 48 2>/dev/null || true
+    current_theme="$(gsettings get "$S" theme 2>/dev/null | tr -d "'")"
+    if [ "$current_theme" != "$PLANK_THEME" ]; then
+      log "Plank 主题：$PLANK_THEME"
+      gsettings set "$S" theme "'$PLANK_THEME'" 2>/dev/null || true
+      # Plank 主题变化需要重启 Dock 才完全重载。
+      if pgrep -x plank >/dev/null; then
+        pkill -x plank 2>/dev/null || true
+        sleep 1
+      fi
+    fi
+    if ! pgrep -x plank >/dev/null; then
+      XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=MATE \
+        nohup plank >"$HOME/.cache/fruit-shell-plank.log" 2>&1 &
+      sleep 2
+    fi
+  fi
+fi
+
+# ---------------------------------------------------------------- Podium 自启动
+if [ -f "$HOME/.local/share/applications/dev.podium.PodiumX11.desktop" ] && \
+   [ -x "$HOME/.local/bin/podium-x11" ]; then
+  mkdir -p "$HOME/.config/autostart"
+  cat > "$HOME/.config/autostart/dev.podium.PodiumX11.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Podium X11 Service
+Comment=macOS 风格启动台（Super+Space）
+Exec=$HOME/.local/bin/podium-x11 service
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=MATE;
+EOF
+fi
+
+# 壁纸保持用户当前设置：这里完全不动 caja-desktop / org.mate.background。
+
+ok "桌面外观已应用（$MODE）"

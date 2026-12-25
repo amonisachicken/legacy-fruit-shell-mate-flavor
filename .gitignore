@@ -1,0 +1,7 @@
+cache/
+panel-applet/build/
+*.o
+*.so
+.DS_Store
+docs/_build/
+.cache/

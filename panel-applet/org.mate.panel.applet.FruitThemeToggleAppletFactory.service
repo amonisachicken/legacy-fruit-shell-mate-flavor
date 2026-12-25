@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.mate.panel.applet.FruitThemeToggleAppletFactory
+Exec=/usr/libexec/mate-panel/fruit-theme-toggle-applet

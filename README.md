@@ -1,0 +1,154 @@
+# Legacy Fruit Shell — MATE 风味
+
+给 2011 年及更早的 MacBook（以及任意 MATE / Debian 系机器）用的、macOS 风格但**完全自由**的 MATE 桌面：
+EasySur 窗口主题、WhiteSur 图标、Plank Dock、AppMenu 全局菜单、主题切换面板小程序。
+
+**不含任何 Apple 壁纸、Windows 字体、SF Pro 或没有许可证的第三方主题。**
+
+![Light desktop](assets/screenshots/desktop-light.png)
+![Dark desktop](assets/screenshots/desktop-dark.png)
+![Apple menu + AppMenu](assets/screenshots/applications-menu.png)
+![Theme widget menu](assets/screenshots/theme-widget-menu.png)
+![Theme widget menu (dark)](assets/screenshots/theme-widget-dark.png)
+
+## 一条命令安装
+
+在带 MATE 桌面的 Debian / Ubuntu / Mint 桌面上，以普通用户运行：
+
+```bash
+curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/install.sh | sh
+```
+
+安装器会：
+
+1. 检查 Debian 系 + MATE；
+2. 克隆仓库到 `~/.local/share/legacy-fruit-shell-mate-flavor`；
+3. 用 apt 安装 fcitx5、MATE 组件、`mate-applet-appmenu`、`appmenu-gtk3-module`、`appmenu-registrar`、Plank、面板小程序编译依赖等；
+4. 从上游下载 EasySur v1.2.0（GTK + Metacity/Marco，MIT）和 WhiteSur 图标（GPL-3.0）；
+5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；
+6. 可选安装 Podium X11 启动台（Apache-2.0，仅 x86_64）；
+7. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
+
+需要输入一次 sudo 密码。安装完成后注销/重新登录一次，让 `/etc/environment` 与自启动项完全生效。
+
+### 可选参数
+
+```bash
+# 深色主题
+curl -fsSL https://.../install.sh | sh -s -- --dark
+
+# 不要 Dock / 不要输入法 / 再自己应用
+curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
+```
+
+也支持 `--no-apps --no-themes --no-wallpapers --no-panel-plugin --dry-run`。
+
+## 特性
+
+| 组件 | 说明 |
+|---|---|
+| 顶部面板 | 28 px；苹果图标（WhiteSur `start-here`）+ 窗口已聚焦时显示的应用菜单 |
+| 主题切换 | 时钟旁月亮/太阳小程序：左键切换 EasySur 浅/深色（不重建面板）；右键打开外观设置；壁纸不随主题切换 |
+| Dock | Plank（apt），Fruit-Light / Fruit-Dark 原创主题，底部居中 48 px，关闭悬停放大 |
+| 启动台 | Podium X11，`Super+Space`（可选）|
+| 窗口 | EasySur-Light / Dark，Marco 读 Metacity 主题，左侧红黄绿按钮 |
+| 图标 | WhiteSur / WhiteSur-light / WhiteSur-dark（GPL-3.0）|
+| 壁纸 | 完全由 MATE 桌面设置决定；项目只附带 6 张壁纸资产（仅安装，不设默认）|
+| 字体 | Inter、Noto Sans CJK；Cascadia Code 可选 |
+| 输入法 | fcitx5 + 拼音/云拼音；`org.mate.interface gtk-im-module=fcitx` |
+| 全局菜单 | `mate-applet-appmenu`（面板小程序）+ `appmenu-gtk3-module`（GTK3）+ `appmenu-registrar` |
+
+## 非自由内容策略
+
+以下内容**不进入仓库，也不由安装器下载**：
+
+- Apple 的 Mojave / macOS 壁纸（版权归 Apple）；
+- Microsoft Windows 字体（只允许在授权设备上使用）；
+- SF Pro（不可再分发）；
+- `x64Bits/plank-themes`（上游没有许可证，本项目改用自己写的 Fruit-Light / Fruit-Dark）；
+- 任何预编译的第三方二进制（Podium 由安装器从官方 release 下载并校验 SHA256）。
+
+详见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) 和 [docs/09-dependencies.md](docs/09-dependencies.md)。
+
+## 依赖结构
+
+```text
+我们的代码（MIT）
+├── MATE 配置 / 面板布局 / 脚本
+├── 主题切换面板小程序（C）
+├── Fruit Plank 主题（原创）
+├── 可选壁纸资产（不设默认，不随主题切换）
+└── Caja / MATE 控制中心图标覆盖（WhiteSur 衍生，GPL-3.0）
+
+安装时获取（自由许可）
+├── EasySur v1.2.0（GTK + Metacity）MIT
+├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
+├── Podium X11 v0.1.2              Apache-2.0（可选，仅 x86_64）
+└── MATE / Plank / fcitx5          GPL/LGPL（apt）
+```
+
+## 目录
+
+```text
+install.sh                  # curl | sh 入口
+scripts/                    # 安装、应用、主题切换
+configs/mate/fruit.layout   # 面板布局定义
+configs/mate/apps/          # Caja / MATE 控制中心 desktop 覆盖
+configs/plank/themes/       # Fruit Plank 主题
+configs/icons/              # Caja / MATE 控制中心图标覆盖
+configs/fcitx5/             # 输入法配置
+panel-applet/src/           # C 写的 MATE 主题切换小程序
+panel-applet/*.mate-panel-applet
+panel-applet/*.service      # D-Bus 激活文件
+assets/wallpapers/          # 自由壁纸
+assets/screenshots/         # MATE 桌面截图
+container/                  # podman 开发/测试容器（Debian 13 + MATE）
+docs/                       # 安装、桌面、Dock、输入法、机型、排错、依赖
+```
+
+## 手动安装 / 开发
+
+```bash
+git clone https://github.com/amonisachicken/legacy-fruit-shell-mate-flavor.git
+cd legacy-fruit-shell-mate-flavor
+./scripts/install.sh --dry-run
+./scripts/install.sh
+```
+
+单独步骤：
+
+```bash
+sudo ./scripts/install-apps.sh
+sudo ./scripts/install-themes.sh
+sudo ./scripts/install-wallpapers.sh
+./scripts/install-panel-applet.sh
+./scripts/install-dock.sh
+./scripts/install-fcitx5.sh
+./scripts/apply-mate.sh --mode light
+```
+
+### 容器内测试
+
+仓库自带一套 Debian 13 + MATE 的 podman 测试环境（见 [container/README.md](container/README.md)）：
+
+```bash
+cd container
+./build.sh && ./up.sh
+./test-install.sh        # 以 pantheon 用户启动会话并跑安装
+./shot.sh /tmp/mate.png  # 截图到宿主机
+```
+
+## 已知限制
+
+- 目标：Debian 12+ / Ubuntu 24.04+ / Linux Mint 22+，MATE 1.26+，X11，x86_64；
+- 全局菜单依赖 `appmenu-gtk3-module`：只对 GTK3 应用自动生效；
+- Chromium 对 `GTK_MODULES` 的特殊情况需额外包装（见 docs/02-desktop.md）；
+- `fcitx5-frontend-qt6`、Cascadia Code 等是可选包，缺失时安装器会跳过；
+- Podium 只有 x86_64 预编译包，其他架构会跳过启动台，Dock 仍可用；
+- 老机器的 Broadcom Wi-Fi、AMD GPU、摄像头等硬件驱动不在本项目范围内。
+
+## 许可
+
+本项目脚本、配置、原创 Plank 主题、壁纸和面板小程序：MIT。
+WhiteSur 图标及图标覆盖衍生：GPL-3.0。
+上游组件的许可见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。

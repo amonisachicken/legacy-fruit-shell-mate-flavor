@@ -1,0 +1,111 @@
+# 安装
+
+## 一条命令
+
+在带 MATE 桌面的 Debian / Ubuntu / Mint 上，以普通用户运行：
+
+```bash
+curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/install.sh | sh
+```
+
+## 支持范围
+
+- Debian 12+（trixie / Ubuntu 24.04+ / Linux Mint 22+）
+- MATE 1.26 及以上（marco 1.26、mate-panel 1.26/1.27）
+- X11 会话（MATE 默认；Wayland 未测试）
+- x86_64；Podium 预编译包仅 x86_64，其它架构自动跳过启动台
+
+安装器开头会检查：
+
+- 不是 root；
+- `/etc/os-release` 是 Debian 系；
+- 存在 `mate-panel`（MATE 桌面）；
+- 有 `sudo`、`curl`、`tar`。
+
+## 可选参数
+
+```bash
+# 深色主题
+curl -fsSL https://.../install.sh | sh -s -- --dark
+
+# 不装 Dock / 不装输入法 / 不自动应用
+curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
+
+# 只下载/检查，不改系统
+curl -fsSL https://.../install.sh | sh -s -- --dry-run
+```
+
+支持：`--light`、`--dark`、`--no-apps`、`--no-themes`、`--no-wallpapers`、
+`--no-panel-plugin`、`--no-dock`、`--no-fcitx`、`--no-apply`、`--dry-run`。
+
+## 安装器做了什么
+
+1. 下载本仓库 tar 包到 `~/.local/share/legacy-fruit-shell-mate-flavor`（先清空再解包，天然幂等）；
+2. `install-apps.sh`（sudo）：apt 安装 MATE 组件、fcitx5、Plank、appmenu 相关包、编译依赖；
+3. `install-themes.sh`（sudo）：下载 EasySur v1.2.0（GTK + Metacity/Marco，MIT）与 WhiteSur 图标（GPL-3.0），安装到 `/usr/share/themes`、`/usr/share/icons`；
+4. `install-wallpapers.sh`（sudo）：安装 6 张自由壁纸到 `/usr/share/backgrounds/legacy-fruit-shell`（**不设默认**）；
+5. `install-panel-applet.sh`：编译主题切换小程序（C）+ 安装 `.mate-panel-applet`、D-Bus service、面板布局 `fruit.layout`、电源菜单 `fruit-power.desktop`；
+6. `install-dock.sh`（用户级）：Plank Dock、Fruit Plank 主题、Caja/设置中心图标覆盖、回收站启动器、可选 Podium X11；
+7. `install-fcitx5.sh`：fcitx5 配置、环境变量、自启动；
+8. `apply-mate.sh`：通过 gsettings/dconf 写入 GTK、Marco、面板、快捷键等设置。
+
+需要输入一次 sudo 密码；安装完成后注销并重新登录一次最稳妥。
+
+## 手动安装
+
+```bash
+git clone https://github.com/amonisachicken/legacy-fruit-shell-mate-flavor.git
+cd legacy-fruit-shell-mate-flavor
+./scripts/install.sh --dry-run
+./scripts/install.sh
+```
+
+单独步骤：
+
+```bash
+sudo ./scripts/install-apps.sh
+sudo ./scripts/install-themes.sh
+sudo ./scripts/install-wallpapers.sh
+./scripts/install-panel-applet.sh
+./scripts/install-dock.sh
+./scripts/install-fcitx5.sh
+./scripts/apply-mate.sh --mode light
+```
+
+## 安装后
+
+- 面板应为 28 px 顶栏：苹果菜单 · 全局菜单 · （通知区）· 时钟 · 主题切换 · 电源；
+- 主题切换部件：左键切换 EasySur 浅/深色，右键打开外观设置；
+- Dock 为 Plank，底部居中，48 px；
+- `Super+Space` 呼出 Podium（如果安装了）；
+- 输入法 `Ctrl+Space` 切换，`fcitx5-remote -n` 应为 `pinyin`；
+- 输入法/托盘图标依赖 `org.mate.panel enable-sni-support true`（`apply-mate.sh` 已设置），
+  X11 下通知区会显示在时钟右侧；GTK3 应用的菜单显示在顶栏（`~/.config/gtk-3.0/settings.ini`）。
+
+## 卸载
+
+```bash
+sudo apt remove plank fcitx5 fcitx5-chinese-addons
+sudo rm -rf /usr/share/themes/EasySur-* \
+            /usr/share/icons/WhiteSur* \
+            /usr/share/backgrounds/legacy-fruit-shell \
+            /usr/libexec/mate-panel/fruit-theme-toggle-applet \
+            /usr/share/mate-panel/applets/fruit-theme-toggle.mate-panel-applet \
+            /usr/share/mate-panel/layouts/fruit.layout \
+            /usr/share/applications/fruit-power.desktop \
+            /usr/share/dbus-1/services/org.mate.panel.applet.FruitThemeToggleAppletFactory.service
+sudo apt remove appmenu-gtk3-module appmenu-registrar mate-applet-appmenu
+rm -rf ~/.local/share/legacy-fruit-shell-mate-flavor \
+       ~/.local/share/plank/themes/Fruit-* \
+       ~/.local/share/applications/{caja,mate-control-center,fruit-trash,fruit-power}.desktop \
+       ~/.local/share/icons/hicolor/*/apps/{fruit-caja.png,org.mate.control-center.svg} \
+       ~/.config/plank ~/.config/fcitx5 ~/.config/fruit-shell \
+       ~/.config/autostart/{plank,appmenu-registrar,org.fcitx.Fcitx5,dev.podium.PodiumX11}.desktop
+# 从 ~/.config/gtk-3.0/settings.ini 的 gtk-modules 行去掉 appmenu-gtk-module
+```
+
+最后在“外观”里恢复原来的主题/图标/面板布局，或 `dconf reset -f /org/mate/panel/`（注销重登）。
+
+## 非自由内容
+
+仓库和安装器不包含：Apple 壁纸、Windows 字体、SF Pro、无许可第三方主题、预编译第三方二进制（Podium 由安装时从官方 release 下载并校验 SHA256）。

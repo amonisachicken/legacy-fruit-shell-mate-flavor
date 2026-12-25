@@ -1,0 +1,17 @@
+# 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 面板没变成 Fruit 布局 | `gsettings get org.mate.panel default-layout` 应为 `'fruit'`；运行 `./scripts/apply-mate.sh` 或注销重登 |
+| 主题切换小程序不见 | `pgrep -a fruit-theme-toggle-applet`；手动运行看报错；确认 `/usr/share/dbus-1/services/org.mate.panel.applet.FruitThemeToggleAppletFactory.service` 存在 |
+| 全局菜单不出现 | `pgrep -a appmenu-registr`；`gsettings get org.mate.interface gtk-shell-shows-app-menu`；确认 `~/.config/gtk-3.0/settings.ini` 有 `gtk-modules=appmenu-gtk-module`；装 `mate-applet-appmenu appmenu-gtk3-module appmenu-registrar`；重启应用 |
+| 全局菜单空白 | 需要重新启动 GTK 应用；GTK2 应用不走全局菜单 |
+| 窗口按钮不在左边 | `gsettings get org.mate.Marco.general button-layout` 应为 `'close,minimize,maximize:'` |
+| 窗口看着是旧主题 | Marco 主题名要与 GTK 主题同名；`gsettings get org.mate.Marco.general theme` 应为 EasySur-* |
+| 主题切换没反应 | `./scripts/theme-ctl.sh status`；`apply-mate.sh --no-restart` 是否需要 sudo？脚本拒绝 root，需以桌面用户运行 |
+| Dock 不出现 | `pgrep -x plank`；看 `~/.cache/legacy-fruit-plank.log` |
+| 启动台不出 | `pgrep -a podium-x11`；`~/.cache/legacy-fruit-podium.log`；仅 x86_64 |
+| 中文显示为方块 | 装 `fonts-noto-cjk` 后注销重登 |
+| 输入法不出候选 | 确认 `/etc/environment` 和 `org.mate.interface gtk-im-module` 都是 fcitx；注销重登 |
+| 面板布局怎么恢复默认 | `gsettings set org.mate.panel default-layout 'default'; mate-panel --reset` 后启动面板 |
+| 想只恢复面板 | `dconf reset -f /org/mate/panel/` 再注销重登 |

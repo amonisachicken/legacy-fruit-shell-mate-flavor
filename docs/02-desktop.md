@@ -1,0 +1,83 @@
+# 桌面布局
+
+## 顶部面板（28 px）
+
+布局由 `configs/mate/fruit.layout` 声明，安装到 `/usr/share/mate-panel/layouts/fruit.layout`。
+`apply-mate.sh` 写入 `org.mate.panel default-layout` 后执行 `mate-panel --reset` 重新生成面板。
+
+| 位置 | 对象 | 类型 / applet iid | 说明 |
+|---|---|---|---|
+| 左 | 苹果菜单 | `menu` 对象 | 用 WhiteSur 的苹果图标（`/usr/share/icons/hicolor/scalable/apps/fruit-start.svg`）；菜单内容 `applications:/` |
+| 左 | 全局菜单 | `AppmenuAppletFactory::AppmenuApplet` | `mate-applet-appmenu`（vala-panel-appmenu 的 MATE 版）显示当前窗口菜单 |
+| 右 | 通知区 | `NotificationAreaAppletFactory::NotificationArea` | 系统托盘 |
+| 右 | 时钟 | `ClockAppletFactory::ClockApplet` | 单行中文格式 `周%a %m月%d日 %H:%M`（`org.mate.panel.applet.clock` 的 `format=custom`） |
+| 右 | 主题切换 | `FruitThemeToggleAppletFactory::FruitThemeToggle` | 本项目 C 小程序，见 [08-theme-widget.md](08-theme-widget.md) |
+| 右 | 电源 | `launcher` 对象 | 启动 `fruit-power.desktop` → `mate-session-save --shutdown-dialog` |
+
+> 为什么用 `menu` 对象而不是 `menu-bar`：`menu-bar` 是 MATE 的经典“位置/系统”菜单，
+> 不显示自定义图标；`menu` 对象可以设置 `use-custom-icon`/`custom-icon`，才能做到 Apple 图标。
+> 图标名用固定的 `fruit-start.svg` 符号链接，由 `install-themes.sh` 从 WhiteSur 的 `start-here` 图标解析而来。
+
+## 全局菜单（AppMenu）
+
+- 前端：`mate-applet-appmenu`（Debian 包，vala-panel-appmenu 的 MATE 版，in-process applet，iid `AppmenuAppletFactory::AppmenuApplet`）；
+- GTK 导出：`appmenu-gtk3-module`（GTK3）+ `appmenu-registrar`（`com.canonical.AppMenu.Registrar` 服务）；
+- `appmenu-registrar` 不会随 GTK 模块自动激活，`apply-mate.sh` 会拉起它并写 `~/.config/autostart/appmenu-registrar.desktop`；
+- GTK3 模块通过 `~/.config/gtk-3.0/settings.ini` 的 `gtk-modules=appmenu-gtk-module` 加载（`apply-mate.sh` 合并写入）；
+- XSettings 开关：
+  ```bash
+  gsettings set org.mate.interface gtk-shell-shows-app-menu true
+  gsettings set org.mate.interface gtk-shell-shows-menubar true
+  ```
+- 通知区：`org.mate.panel enable-sni-support true` 之后，fcitx5 等 StatusNotifierItem 才会出现在时钟右侧（X11 下 MATE 1.27 的通知区会带一个小的折叠/菜单按钮）；
+- Chromium 对 `GTK_MODULES` / `settings.ini` 的模块加载有段错误历史：可给 Chromium 写包装脚本，设置 `GTK_MODULES` 和私有 `XDG_CONFIG_HOME`，本仓库不强制。
+
+验证：打开 `pluma` 这类 GTK3 应用，菜单栏应显示在顶部面板；若仍在窗口内：
+
+```bash
+pgrep -a appmenu-registr
+gsettings get org.mate.interface gtk-shell-shows-app-menu
+grep gtk-modules ~/.config/gtk-3.0/settings.ini
+```
+
+## 时钟
+
+MATE 的时钟只支持单行，没有 XFCE 的“日期在上、时间在下”双排配置。
+本项目用自定义 strftime：
+
+```bash
+gsettings set "org.mate.panel.applet.clock:/org/mate/panel/objects/clock/prefs/" format "'custom'"
+gsettings set "org.mate.panel.applet.clock:/org/mate/panel/objects/clock/prefs/" custom-format "'周%a %m月%d日 %H:%M'"
+```
+
+英文时钟：`FRUIT_SHELL_CLOCK=en ./scripts/apply-mate.sh`。
+
+## 窗口装饰（Marco）
+
+- EasySur v1.2.0 带 `metacity-1/metacity-theme-1.xml` 与 `metacity-theme-3.xml`（Marco 读 Metacity 主题）；
+- 左三键：`button-layout='close,minimize,maximize:'`；
+- 标题栏字体 `Inter Bold 10`；合成器 `compositing-manager true`。
+
+```bash
+gsettings set org.mate.Marco.general theme 'EasySur-Light'
+gsettings set org.mate.Marco.general button-layout 'close,minimize,maximize:'
+```
+
+## 快捷键
+
+| 快捷键 | 动作 | 实现 |
+|---|---|---|
+| `Print` | 全屏截图 | `mate-screenshot` |
+| `Shift+Print` | 区域截图 | `mate-screenshot --area` |
+| `Ctrl+Alt+T` | 终端 | `mate-terminal` |
+| `Super+L` | 锁屏 | MATE 默认 `mate-screensaver-command --lock` |
+
+**不要绑定 `Super` 单键**：Podium 的 `Super+Space` 用 XGrabKey，多的 Super grab 会让启动台收不到按键。
+
+## Dock
+
+Plank，底部居中，48 px，关闭悬停放大；Fruit-Light / Fruit-Dark 原创主题。详见 [04-dock.md](04-dock.md)。
+
+## 触摸板
+
+MATE 默认即可：自然滚动、轻点。可用 `mate-control-center` → 鼠标 → 触摸板调整。

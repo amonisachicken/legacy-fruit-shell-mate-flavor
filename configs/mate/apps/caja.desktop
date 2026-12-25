@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Caja
+Comment=File Manager
+GenericName=File Manager
+Exec=caja %U
+Icon=fruit-caja
+Terminal=false
+Type=Application
+StartupNotify=true
+MimeType=inode/directory;
+Keywords=file;folder;manager;explorer;
+Categories=Utility;System;FileTools;FileManager;
+StartupWMClass=caja
