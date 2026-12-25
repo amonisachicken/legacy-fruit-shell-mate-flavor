@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=xbindkeys
+Comment=Custom function-key bindings
+Exec=xbindkeys
+OnlyShowIn=MATE;
+X-GNOME-Autostart-enabled=true

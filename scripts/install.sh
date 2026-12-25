@@ -5,6 +5,7 @@
 #   ./scripts/install.sh --dark          # Dark mode
 #   ./scripts/install.sh --no-dock --no-fcitx
 #   ./scripts/install.sh --compiz        # optional Compiz layer
+#   ./scripts/install.sh --keyboard      # 强制安装 Apple 键盘映射（keyd + xbindkeys）
 #   ./scripts/install.sh --dry-run
 #
 # Run as a normal user; calls sudo internally when needed.
@@ -15,6 +16,7 @@ MODE=light
 WITH_APPS=1 WITH_THEMES=1 WITH_WALLPAPERS=1
 WITH_DOCK=1 WITH_FCITX=1 WITH_APPLY=1 WITH_PLUGIN=1
 WITH_COMPIZ=0
+WITH_KEYBOARD=""   # 空 = 自动（检测到 Apple 键盘才装）
 DRY_RUN=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -28,8 +30,10 @@ while [ $# -gt 0 ]; do
     --no-fcitx) WITH_FCITX=0 ;;
     --no-apply) WITH_APPLY=0 ;;
     --compiz) WITH_COMPIZ=1 ;;
+    --keyboard) WITH_KEYBOARD=1 ;;
+    --no-keyboard) WITH_KEYBOARD=0 ;;
     --dry-run) DRY_RUN=1 ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
     *) die "未知参数：$1" ;;
   esac
   shift
@@ -79,6 +83,17 @@ if [ "$WITH_FCITX" -eq 1 ]; then
   args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
   "$REPO_DIR/scripts/install-fcitx5.sh" "${args[@]}"
 fi
+# Apple 键盘映射（keyd + xbindkeys）：默认仅在检测到 Apple 内置键盘时安装，
+# 其它机器可用 --keyboard 强制、--no-keyboard 跳过。
+if [ -z "$WITH_KEYBOARD" ]; then
+  if has_apple_keyboard; then WITH_KEYBOARD=1; else WITH_KEYBOARD=0; fi
+fi
+if [ "$WITH_KEYBOARD" -eq 1 ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  "$REPO_DIR/scripts/install-keyboard.sh" "${args[@]}"
+else
+  log "未检测到 Apple 键盘，跳过 keyd/xbindkeys 映射（可用 --keyboard 强制）"
+fi
 if [ "$WITH_APPLY" -eq 1 ] && [ "$DRY_RUN" -eq 0 ]; then
   "$REPO_DIR/scripts/apply-mate.sh" --mode "$MODE"
   if [ "$WITH_COMPIZ" -eq 1 ]; then
@@ -95,6 +110,10 @@ printf '    图标：%s\n' "$(gsettings get org.mate.interface icon-theme | tr -
 printf '    窗口按钮：%s\n' "$(gsettings get org.mate.Marco.general button-layout)"
 printf '    会话窗口管理器：%s\n' "$(gsettings get org.mate.session.required-components windowmanager | tr -d "'")"
 printf '    面板：%s\n' "$(command -v mate-panel >/dev/null && echo '就绪' || echo '未安装')"
+if [ "$WITH_KEYBOARD" -eq 1 ]; then
+  printf '    keyd：%s\n' "$(systemctl is-active keyd 2>/dev/null || echo '未运行')"
+  printf '    xbindkeys：%s\n' "$(pgrep -x xbindkeys >/dev/null && echo '运行中' || echo '未运行（注销重登后自动启动）')"
+fi
 if command -v fcitx5-remote >/dev/null 2>&1; then
   printf '    输入法：%s\n' "$(fcitx5-remote -n 2>/dev/null || echo '未运行')"
 fi

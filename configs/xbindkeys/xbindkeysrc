@@ -1,0 +1,12 @@
+# xbindkeys 自定义按键（配合 keyd：keyd 负责 F9-F11 / 左 Command / CapsLock→组合）
+# F3：多任务 / 窗口切换
+"/usr/bin/rofi -show window"
+    F3
+
+# F4：Podium 启动台
+"$HOME/.local/bin/podium-x11 toggle"
+    F4
+
+# Caps Lock：中英文切换（keyd 将 CapsLock 转成该组合）
+"/usr/bin/fcitx5-remote -t"
+    Control+Alt+Shift+F12

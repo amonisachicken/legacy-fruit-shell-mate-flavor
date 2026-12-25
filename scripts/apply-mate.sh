@@ -55,6 +55,23 @@ else
   MONO_FONT='Monospace 10'
 fi
 gset_str org.mate.interface monospace-font-name "$MONO_FONT"
+
+# 终端（mate-terminal）与 XFCE 线 terminalrc 对齐：Cascadia Code 10（无则系统等宽）、
+# 深色底、90x24、同一套 16 色调色板。MATE 的颜色是 #RRRRGGGGBBBB（16 位/通道）。
+if gsettings list-keys org.mate.terminal.profile >/dev/null 2>&1; then
+  TP='org.mate.terminal.profile:/org/mate/terminal/profiles/default/'
+  gset "$TP" use-system-font false
+  gset_str "$TP" font "$MONO_FONT"
+  gset "$TP" use-theme-colors false
+  gset_str "$TP" foreground-color '#E6E6E6E6E6E6'
+  gset_str "$TP" background-color '#1E1E1E1E1E1E'
+  gset_str "$TP" palette '#1E1E1E1E1E1E:#C5C50F0F1F1F:#1313A1A10E0E:#C1C19C9C0000:#00003737DADA:#888817179898:#3A3A9696DDDD:#E6E6E6E6E6E6:#767676767676:#E7E748485656:#1616C6C60C0C:#F9F9F1F1A5A5:#3B3B7878FFFF:#B4B400009E9E:#6161D6D6D6D6:#F2F2F2F2F2F2'
+  gset "$TP" bold-color-same-as-fg true
+  gset "$TP" use-custom-default-size true
+  gset "$TP" default-size-columns 90
+  gset "$TP" default-size-rows 24
+fi
+
 # 光标主题在 MATE 的独立 schema 里（不在 org.mate.interface）。
 gset_str org.mate.peripherals-mouse cursor-theme 'Adwaita'
 # 字体渲染：dpi 96 / 灰度抗锯齿 / slight hinting / RGB 顺序。
@@ -77,6 +94,8 @@ if gsettings list-keys org.mate.peripherals-touchpad >/dev/null 2>&1; then
   gset org.mate.peripherals-touchpad natural-scroll true
   gset org.mate.peripherals-touchpad horizontal-two-finger-scrolling true
   gset org.mate.peripherals-touchpad horizontal-edge-scrolling true
+  # 与 XFCE 线的 bcm5974 tap-to-click 对齐
+  gset org.mate.peripherals-touchpad tap-to-click true
 fi
 
 # 桌面系统图标：参照开发机当前 MATE Tweak 设置，默认隐藏主文件夹、计算机、

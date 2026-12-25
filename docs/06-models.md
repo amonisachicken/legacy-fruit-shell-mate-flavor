@@ -81,8 +81,10 @@ xinput set-prop "bcm5974" "libinput Natural Scrolling Enabled" 1
 xinput set-prop "bcm5974" "libinput Tapping Enabled" 1
 ```
 
-- 2011 款的 **CapsLock 轻按**可以映射成 `Ctrl+Space`（macbook-revived 用 keyd 的
-  `macro(C-space)`），这样切输入法不用按组合键。
+- **CapsLock 轻按**中英文切换：本 flavor 用与 XFCE 项目线一致的做法——keyd 把 CapsLock
+  转成 `Ctrl+Alt+Shift+F12`，xbindkeys 调用 `fcitx5-remote -t`；同时左 Command → Ctrl、
+  F9–F11 → 音量、F3 → `rofi -show window`、F4 → Podium。安装器在检测到 Apple 键盘时
+  自动安装（`--keyboard` 强制、`--no-keyboard` 跳过）。
 
 ### 电池 / 风扇 / 休眠
 

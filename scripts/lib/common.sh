@@ -65,3 +65,8 @@ clock_format() {
 screen_width() {
   xrandr --current 2>/dev/null | awk '/\*/{print $1; exit}' | cut -dx -f1
 }
+
+# 当前机器是否有 Apple 内置键盘（MacBook 的 05ac 键盘 / 触控板复合设备）。
+has_apple_keyboard() {
+  grep -qiE 'Vendor=05ac|Apple Inc\. Apple Internal Keyboard' /proc/bus/input/devices 2>/dev/null
+}

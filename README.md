@@ -29,6 +29,7 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；
 6. 如果系统已有 Chromium，安装 `/usr/local/bin/chromium` wrapper 与桌面覆盖，避免全局菜单模块重复加载导致 Chromium 段错误，并把新 profile 默认设为：关闭“使用系统标题栏和边框”、外观使用 GTK；
 7. 安装 Plank Reloaded 官方预编译包，并可选安装 Podium X11（Apache-2.0，仅 x86_64）；Dock 的 Chromium 固定项指向 wrapper；
+   检测到 Apple 键盘时安装 **keyd + xbindkeys** 映射（F3 窗口切换、F4 Podium、F9–F11 音量、左 Command→Ctrl、CapsLock 中英文切换）；
 8. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
 
 需要输入一次 sudo 密码。安装完成后注销/重新登录一次，让 `/etc/environment` 与自启动项完全生效。
@@ -48,6 +49,8 @@ curl -fsSL https://.../install.sh | sh -s -- --compiz
 
 也支持 `--compiz --no-apps --no-themes --no-wallpapers --no-panel-plugin --dry-run`。
 
+`--keyboard` 强制安装 Apple 键盘映射，`--no-keyboard` 跳过；不指定时按是否检测到 Apple 内置键盘自动决定。
+
 Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz（不依赖 Fusion Icon），提供纯 Zoom 的最大化/还原动画、Grid 贴靠和修补后的标题栏事件窗口。Ubuntu 24.04 / Mint 22 的 Compiz 0.9 目前不受支持，安装脚本会明确拒绝。详见 [docs/10-compiz.md](docs/10-compiz.md)。
 
 ## 特性
@@ -58,7 +61,7 @@ Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz
 |---|---|
 | 顶部面板 | 28 px；全局菜单；80% 不透明背景，浅色模式浅底黑字/深色模式深底白字；Apple 图标与文字/图标随主题换色；右侧顺序为通知区 → 时钟 → 主题切换 → 电源 |
 | 主题切换 | 时钟旁月亮/太阳小程序：左键切换 EasySur 浅/深色（不重建面板，面板文字/图标与 Apple 图标一起更新）；右键打开外观设置；壁纸不随主题切换 |
-| 触摸板 | 默认开启自然滚动、两指/边缘水平滚动；Podium 启动台可用横向滚动翻页 |
+| 触摸板 | 默认开启自然滚动、两指/边缘水平滚动与轻点点击（tap-to-click）；Podium 启动台可用横向滚动翻页 |
 | 桌面图标 | 默认隐藏主文件夹、计算机、网络、回收站、挂载卷等系统图标；可用 MATE Tweak 调整 |
 | Dock | Plank Reloaded（官方预编译 `.deb`，不编译），Fruit-Light / Fruit-Dark 原创主题，底部居中 48 px，关闭悬停放大 |
 | 启动台 | Podium X11 v0.1.3，`Super+Space`（可选）；读取 MATE 当前壁纸 |
@@ -69,6 +72,8 @@ Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz
 | 字体 | Inter、Noto Sans CJK；Cascadia Code 可选 |
 | 输入法 | fcitx5 + 拼音/云拼音；`org.mate.interface gtk-im-module=fcitx` |
 | 全局菜单 | `mate-applet-appmenu`（面板小程序）+ `appmenu-gtk3-module`（GTK3）+ `appmenu-registrar`；Chromium 通过专用 wrapper 加载模块 |
+| 终端 | mate-terminal 默认 profile：Cascadia Code 10（无则系统等宽）、深色底 `#1e1e1e`、90×24、16 色调色板（与 XFCE 线 `terminalrc` 同一套） |
+| 键盘映射 | keyd（F9–F11 音量、左 Command→Ctrl、CapsLock→`Ctrl+Alt+Shift+F12`）+ xbindkeys（F3 `rofi -show window`、F4 `podium-x11 toggle`、组合键切 fcitx5）；检测到 Apple 键盘才装 |
 
 ## 非自由内容策略
 
@@ -111,6 +116,9 @@ configs/mate/apps/          # Caja / MATE 控制中心 desktop 覆盖
 configs/plank/themes/       # Fruit Plank 主题
 configs/icons/              # Caja / MATE 控制中心图标覆盖
 configs/fcitx5/             # 输入法配置
+configs/keyd/default.conf   # Apple 键盘映射（keyd）
+configs/xbindkeys/          # xbindkeys 自定义按键
+configs/autostart/          # xbindkeys 自启动
 configs/compiz/             # 可选 Compiz profile
 compiz/                     # 可选 Compiz 层的 gwd / maximizezoom 源码
 panel-applet/src/           # C 写的 MATE 主题切换小程序

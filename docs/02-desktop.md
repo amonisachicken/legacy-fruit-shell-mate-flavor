@@ -107,7 +107,9 @@ gsettings set org.mate.peripherals-touchpad horizontal-edge-scrolling true
 ```
 
 这样 Podium 启动台可以接收横向滚动事件并左右翻页。MATE 默认关闭自然滚动和这两项
-水平滚动。轻点等其他行为沿用 MATE 默认值；可用 `mate-control-center` → 鼠标 → 触摸板调整。
+水平滚动。`apply-mate.sh` 同时开启轻点点击（`tap-to-click`）：
+`gsettings set org.mate.peripherals-touchpad tap-to-click true`，其余行为可用
+`mate-control-center` → 鼠标 → 触摸板调整。
 
 ## 全局菜单（AppMenu）
 
@@ -217,6 +219,47 @@ gsettings set org.mate.Marco.general button-layout 'close,minimize,maximize:'
 | `Super+L` | 锁屏 | MATE 默认 `mate-screensaver-command --lock` |
 
 **不要绑定 `Super` 单键**：Podium 的 `Super+Space` 用 XGrabKey，多的 Super grab 会让启动台收不到按键。
+
+## 终端（mate-terminal）
+
+`apply-mate.sh` 写入 `org.mate.terminal.profile` 的默认 profile，与 XFCE 项目线的
+`configs/xfce4/terminal/terminalrc` 保持同一套外观：
+
+| 项 | 值 |
+|---|---|
+| 字体 | `Cascadia Code 10`（未安装则 `Monospace 10`）；关闭“使用系统等宽字体” |
+| 颜色 | 前景 `#e6e6e6` / 背景 `#1e1e1e`，同一套 16 色 ANSI 调色板；关闭“使用主题颜色” |
+| 尺寸 | 90×24 |
+
+```bash
+TP='org.mate.terminal.profile:/org/mate/terminal/profiles/default/'
+gsettings set "$TP" font "'Cascadia Code 10'"
+gsettings set "$TP" use-system-font false
+gsettings set "$TP" foreground-color '#E6E6E6E6E6E6'
+gsettings set "$TP" background-color '#1E1E1E1E1E1E'
+```
+
+## Apple 键盘映射（keyd + xbindkeys）
+
+检测到 Apple 内置键盘时（或 `--keyboard`），安装器会装 `keyd`、`xbindkeys`、`rofi`：
+
+| 键 | 功能 | 实现 |
+|---|---|---|
+| F1 / F2 | 屏幕亮度减 / 加 | 系统原有，不动 |
+| F3 | 多任务 / 窗口切换 | xbindkeys → `rofi -show window` |
+| F4 | Podium 启动台 | xbindkeys → `~/.local/bin/podium-x11 toggle` |
+| F6 / F7 / F8 | 上一首 / 播放暂停 / 下一首 | 系统原有，不动 |
+| F9 / F10 / F11 | 静音 / 音量减 / 音量加 | keyd → `mute` / `volumedown` / `volumeup` |
+| Caps Lock | 中英文切换 | keyd → `Ctrl+Alt+Shift+F12` → xbindkeys → `fcitx5-remote -t` |
+| 左 Command | Ctrl | keyd → `layer(control)` |
+
+- keyd 是按键映射守护进程，不负责启动桌面命令；F3/F4/CapsLock 的组合交给 xbindkeys。
+- CapsLock 由 keyd 转成专用组合（X11 下直接抓 `Caps_Lock` 不稳定），再由 xbindkeys 调用
+  `fcitx5-remote -t`，不再切换大小写锁定。
+- keyd 配置在 `/etc/keyd/default.conf`（`[ids] *` 并排除 `Video Bus` `0019:0000:0006`）；
+  xbindkeys 配置在 `~/.xbindkeysrc`，自启动在 `~/.config/autostart/xbindkeys.desktop`（`OnlyShowIn=MATE;`）。
+- 非 Apple 键盘的机器默认不安装（`--no-keyboard` 可显式跳过）；`[ids] *` 会抓所有键盘，
+  所以不要在非 Apple 机器上强制启用。
 
 ## Dock
 
