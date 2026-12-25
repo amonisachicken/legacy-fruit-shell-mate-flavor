@@ -1,6 +1,6 @@
 # xbindkeys 自定义按键（配合 keyd：keyd 负责 F9-F11 / 左 Command / CapsLock→组合）
-# F3：右上触发角（Compiz Scale；未安装/未运行 Compiz 时无效果）
-"/usr/local/bin/fruit-hotcorner"
+# F3：窗口总览（Compiz Scale；未安装/未运行 Compiz 时无效果）
+"/usr/local/bin/fruit-overview"
     F3
 
 # F4：直接打开 Podium 启动台

@@ -248,7 +248,7 @@ gsettings set "$TP" background-color '#1E1E1E1E1E1E'
 | 键 | 功能 | 实现 |
 |---|---|---|
 | F1 / F2 | 屏幕亮度减 / 加 | 系统原有，不动 |
-| F3 | 右上触发角（Compiz Scale 窗口检视） | xbindkeys → `/usr/local/bin/fruit-hotcorner`（模拟鼠标移到右上角；未安装/未运行 Compiz 时无效果） |
+| F3 | 窗口总览（Compiz Scale 窗口检视） | xbindkeys → `/usr/local/bin/fruit-overview`（直接发送 Scale 快捷键，不移动鼠标，也不依赖右上触发角；未安装/未运行 Compiz 时无效果） |
 | F4 | 直接打开 Podium 启动台 | xbindkeys → `~/.local/bin/podium-x11 gui` |
 | F6 / F7 / F8 | 上一首 / 播放暂停 / 下一首 | 系统原有，不动 |
 | F9 / F10 / F11 | 静音 / 音量减 / 音量加 | keyd → `mute` / `volumedown` / `volumeup` |
@@ -256,7 +256,7 @@ gsettings set "$TP" background-color '#1E1E1E1E1E1E'
 | 左 Command | Ctrl | keyd → `layer(control)` |
 
 - keyd 是按键映射守护进程，不负责启动桌面命令；F3/F4/CapsLock 的组合交给 xbindkeys。
-- F3 的“右上触发角”由 `fruit-hotcorner` 模拟指针短移到右上角再复位实现，效果等同于手动把鼠标移到右上角（Compiz scale 插件 `initiate_edge=TopRight`）。
+- 右上触发角在 Compiz 配置里设为空（`s0_initiate_edge = `，默认关闭）；F3 通过 `fruit-overview` 发送 Scale 快捷键（`s0_initiate_key = <Shift><Alt>Up`）打开窗口总览。
 - CapsLock 由 keyd 转成专用组合（X11 下直接抓 `Caps_Lock` 不稳定），再由 xbindkeys 调用
   `fcitx5-remote -t`，不再切换大小写锁定。
 - keyd 配置在 `/etc/keyd/default.conf`（`[ids] *` 并排除 `Video Bus` `0019:0000:0006`）；
