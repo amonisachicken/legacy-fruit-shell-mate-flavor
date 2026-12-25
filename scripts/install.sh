@@ -8,7 +8,6 @@
 #   ./scripts/install.sh --keyboard      # 强制安装 Apple 键盘映射（keyd + xbindkeys）
 #   ./scripts/install.sh --no-zsh        # 保留现有登录 shell，不装 zsh 配置
 #   ./scripts/install.sh --no-nvim --no-maple --no-power --no-dns-lock
-#   ./scripts/install.sh --no-gestures   # 不装触摸板三指手势服务
 #   ./scripts/install.sh --dry-run
 #
 # Run as a normal user; calls sudo internally when needed.
@@ -27,7 +26,6 @@ WITH_POLICIES=1
 WITH_MAPLE=1 MAPLE_SOURCE=""
 WITH_POWER=1
 WITH_DNSLOCK=1
-WITH_GESTURES=1
 DRY_RUN=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -52,7 +50,6 @@ while [ $# -gt 0 ]; do
     --maple-source) MAPLE_SOURCE="${2:-}"; shift ;;
     --no-power) WITH_POWER=0 ;;
     --no-dns-lock) WITH_DNSLOCK=0 ;;
-    --no-gestures) WITH_GESTURES=0 ;;
     --dry-run) DRY_RUN=1 ;;
     -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) die "未知参数：$1" ;;
@@ -79,6 +76,8 @@ fi
 if [ "$WITH_COMPIZ" -eq 1 ]; then
   args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
   sudo "$REPO_DIR/scripts/install-compiz.sh" "${args[@]}"
+  # Compiz 可选层的触摸板三指手势（F3 窗口总览 / 下滑退出）
+  "$REPO_DIR/scripts/install-compiz-gestures.sh" "${args[@]}"
 fi
 if [ "$WITH_THEMES" -eq 1 ]; then
   args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
@@ -114,12 +113,6 @@ if [ "$WITH_KEYBOARD" -eq 1 ]; then
   "$REPO_DIR/scripts/install-keyboard.sh" "${args[@]}"
 else
   log "未检测到 Apple 键盘，跳过 keyd/xbindkeys 映射（可用 --keyboard 强制）"
-fi
-if [ "$WITH_GESTURES" -eq 1 ]; then
-  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
-  "$REPO_DIR/scripts/install-gestures.sh" "${args[@]}"
-else
-  log "跳过触摸板手势（--no-gestures）"
 fi
 if [ "$WITH_ZSH" -eq 1 ]; then
   args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
@@ -181,15 +174,15 @@ printf '    图标：%s\n' "$(gsettings get org.mate.interface icon-theme | tr -
 printf '    窗口按钮：%s\n' "$(gsettings get org.mate.Marco.general button-layout)"
 printf '    会话窗口管理器：%s\n' "$(gsettings get org.mate.session.required-components windowmanager | tr -d "'")"
 printf '    面板：%s\n' "$(command -v mate-panel >/dev/null && echo '就绪' || echo '未安装')"
+if [ "$WITH_COMPIZ" -eq 1 ]; then
+  printf '    Compiz 手势：%s\n' "$(systemctl is-active fruit-gestures 2>/dev/null || echo '未运行')"
+fi
 if [ "$WITH_ZSH" -eq 1 ]; then
   printf '    登录 shell：%s\n' "$(getent passwd "$(id -un)" | cut -d: -f7)"
 fi
 if [ "$WITH_KEYBOARD" -eq 1 ]; then
   printf '    keyd：%s\n' "$(systemctl is-active keyd 2>/dev/null || echo '未运行')"
   printf '    xbindkeys：%s\n' "$(pgrep -x xbindkeys >/dev/null && echo '运行中' || echo '未运行（注销重登后自动启动）')"
-fi
-if [ "$WITH_GESTURES" -eq 1 ]; then
-  printf '    手势服务：%s\n' "$(systemctl is-active fruit-gestures 2>/dev/null || echo '未运行')"
 fi
 if command -v fcitx5-remote >/dev/null 2>&1; then
   printf '    输入法：%s\n' "$(fcitx5-remote -n 2>/dev/null || echo '未运行')"

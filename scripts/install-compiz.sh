@@ -55,6 +55,7 @@ PACKAGES=(
   libxi-dev
   libxrender-dev
   libx11-dev
+  xdotool
 )
 
 log "安装 Compiz 0.8.18 及自定义装饰器所需的构建依赖"

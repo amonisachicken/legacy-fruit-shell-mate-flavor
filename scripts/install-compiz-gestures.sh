@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# install-gestures.sh — 触摸板三指手势（上滑打开 Compiz 窗口总览 / 下滑退出）。
+# install-compiz-gestures.sh — Compiz 可选层的触摸板三指手势
+# （上滑打开窗口总览 / 下滑退出）。
 #
 #   安装 systemd 系统服务 fruit-gestures：以桌面用户身份（补充 input 组）读取
 #   触摸板 bcm5974 的 libinput 手势；上滑发送 F3，下滑在 Scale 激活时发送 Escape。
-#   Compiz 未运行时手势无任何效果。
+#   Compiz 可选层未安装 / Compiz 未运行时手势无任何效果。
 #
-# 以桌面用户运行（内部按需 sudo），支持 --dry-run / --uninstall。
+# 属于 Compiz 可选层；以桌面用户运行（内部按需 sudo），支持 --dry-run / --uninstall。
 set -euo pipefail
 . "$(dirname "$0")/lib/common.sh"
 
@@ -22,8 +23,8 @@ while [ $# -gt 0 ]; do
 done
 export DRY_RUN
 
-DAEMON_SRC="$CONFIG/desktop/fruit-gestures"
-UNIT_SRC="$CONFIG/systemd/fruit-gestures.service"
+DAEMON_SRC="$CONFIG/compiz/fruit-gestures"
+UNIT_SRC="$CONFIG/compiz/fruit-gestures.service"
 DAEMON_DEST=/usr/local/bin/fruit-gestures
 UNIT_DEST=/etc/systemd/system/fruit-gestures.service
 SERVICE=fruit-gestures.service
@@ -44,6 +45,10 @@ if [ "$UNINSTALL" -eq 1 ]; then
     ok "手势服务已卸载"
   fi
   exit 0
+fi
+
+if [ "$DRY_RUN" -eq 0 ]; then
+  has_compiz_layer || die "Compiz 可选层尚未安装；先运行 sudo ./scripts/install-compiz.sh"
 fi
 
 USER_NAME="$(id -un)"

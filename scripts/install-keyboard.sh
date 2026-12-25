@@ -2,7 +2,8 @@
 # install-keyboard.sh — Apple 键盘映射（keyd + xbindkeys）。
 #
 #   keyd：F9–F11 音量、左 Command → Ctrl、CapsLock → Ctrl+Alt+Shift+F12
-#   xbindkeys：F3 窗口切换（rofi）、F4 Podium 启动台、CapsLock 组合 → fcitx5 中英文切换
+#   xbindkeys：F4 Podium 启动台、CapsLock 组合 → fcitx5 中英文切换
+#   （F3 窗口总览属于 Compiz 可选层，由 Compiz profile 处理，keyd/xbindkeys 不参与。）
 #
 # 以桌面用户运行（内部按需 sudo），支持 --dry-run。
 # 非 Apple 键盘的机器不要装：keyd 的 [ids] * 会把所有键盘都抓走。

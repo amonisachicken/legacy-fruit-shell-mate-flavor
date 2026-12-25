@@ -20,14 +20,18 @@
 
 `--compiz` 会在基础层之外：
 
-1. 安装 Compiz 0.8.18 运行和构建依赖；
+1. 安装 Compiz 0.8.18 运行和构建依赖（含 `xdotool`，供 F3 转发用）；
 2. 从仓库源码编译并安装自定义 `gtk-window-decorator`；
 3. 编译并安装 `maximizezoom` Compiz 插件；
-4. 在 `apply-mate.sh` 之后写入本项目的 Compiz profile，并把 MATE 的窗口管理器切到 Compiz。
+4. 安装 **fruit-gestures** 三指手势 systemd 服务（`scripts/install-compiz-gestures.sh`）；
+5. 在 `apply-mate.sh` 之后写入本项目的 Compiz profile（含 Scale 的 F3 绑定、`commands` 插件把 Apple 键盘的 `XF86LaunchA` 转发为 F3），并把 MATE 的窗口管理器切到 Compiz。
+
+F3 完全由 Compiz 层处理：未安装 Compiz 层时 keyd/xbindkeys 不映射 F3，Apple 键盘的物理 F3
+（`XF86LaunchA`）和标准键盘的 F3 都不会触发任何项目行为。
 
 安装完成后必须**注销并重新登录**，MATE 会话才会启动 Compiz。
 
-如果同时传入 `--no-apply`，或当前没有 `DISPLAY`，安装器只会安装包和二进制，不会写入 profile / 切换会话窗口管理器。之后手动执行：
+如果同时传入 `--no-apply`，或当前没有 `DISPLAY`，安装器只会安装包、二进制和手势服务，不会写入 profile / 切换会话窗口管理器。之后手动执行：
 
 ```bash
 ./scripts/apply-compiz.sh
@@ -37,10 +41,12 @@
 
 ```bash
 sudo ./scripts/install-compiz.sh
+./scripts/install-compiz-gestures.sh
 ./scripts/apply-compiz.sh
 ```
 
-两条命令都幂等。第一条重复执行只会重新安装依赖和编译二进制；第二条会备份并覆盖已存在的 Compiz profile。
+三条命令都幂等。第一条重复执行只会重新安装依赖和编译二进制；第二条安装/更新手势服务；
+第三条会备份并覆盖已存在的 Compiz profile。`install-compiz-gestures.sh` 会检查 Compiz 层是否已安装。
 
 ### 回退到 Marco
 
@@ -66,7 +72,7 @@ gsettings set org.mate.session.required-components windowmanager marco
 - Grid：左侧/右侧为半屏，上边最大化，下边最小化/还原（具体动作由配置中的 edge action 决定）；
 - Animation：普通窗口 Open/Close/Maximize 使用 Zoom，菜单/弹出菜单的 Open/Close 行改为 `animation:None`，避免菜单淡入淡出；`s0_close_matches` 把 `Dialog` / `ModalDialog` 排除在关闭动画之外，因为 Compiz 0.8.18 在部分环境（也包括 Xvfb 测试容器）关闭这类窗口时会崩溃。普通窗口仍保留 Zoom 关闭动画；
 - `maximizezoom`：完整最大化/还原时播放 280 ms 的纯 Zoom 动画；
-- Scale：窗口总览（`as_initiate_key = F3`、`as_key_bindings_toggle = true`，F3 为切换键）；右上触发角默认禁用（`as_initiate_edge = `）；三指上/下滑由 `fruit-gestures` 服务发送 F3/Escape（见 `docs/02-desktop.md`）；
+- Scale：窗口总览（`as_initiate_key = F3`、`as_key_bindings_toggle = true`，F3 为切换键）；右上触发角默认禁用（`as_initiate_edge = `）；`commands` 插件把 Apple 键盘的 F3（`XF86LaunchA`）转发为 `xdotool key F3`，标准键盘直接 F3；三指上/下滑由 `fruit-gestures` 服务发送 F3/Escape（见 `docs/02-desktop.md`）；
 - Decoration：`/usr/local/bin/gtk-window-decorator --replace`。
 
 ### 自定义 gtk-window-decorator
@@ -90,16 +96,35 @@ gsettings set org.mate.session.required-components windowmanager marco
 
 插件默认 280 ms，可在 CCSM 的 `maximizezoom` 设置里调整。调试时设置 `MAXIMIZEZOOM_DEBUG=1`，日志在 `/tmp/maximizezoom.log`。
 
+### F3 窗口总览与触摸板手势
+
+这两项都属于 Compiz 可选层：
+
+- **F3**：Compiz profile 的 `[scale]` 绑定 `as_initiate_key = F3` 与
+  `as_key_bindings_toggle = true`；`[commands]` 插件把 Apple 键盘的物理 F3
+  （`XF86LaunchA`）转发为 `xdotool key F3`，标准键盘直接发 F3。keyd/xbindkeys 不参与。
+  右上触发角在 profile 中置空（`as_initiate_edge = `）。
+- **触摸板三指手势**：`scripts/install-compiz-gestures.sh` 安装 systemd 服务
+  `fruit-gestures.service`（`configs/compiz/fruit-gestures` 与
+  `configs/compiz/fruit-gestures.service`），以桌面用户身份（`SupplementaryGroups=input`）
+  读取 bcm5974 的 libinput 手势：上滑 F3 打开窗口总览、下滑 Escape 退出。细节见
+  `docs/02-desktop.md`。
+
 ## 安装器做了什么
 
 `scripts/install-compiz.sh` 以 root 运行，会：
 
 - 检查 apt 中 `compiz` 候选版本，必须是 0.8.18；
-- 安装运行和构建依赖：`compiz`、`compiz-mate`、`compizconfig-settings-manager`、`compiz-plugins`、`compiz-plugins-main`、`compiz-plugins-extra`、`compiz-dev`、`build-essential`、`pkg-config`、`libmarco-dev`、`libwnck-3-dev`、`libdecoration0-dev`、`libgtk-3-dev`、`libglib2.0-dev`、`libcairo2-dev`、`libpango1.0-dev`、`libdbus-glib-1-dev`、`libxi-dev`、`libxrender-dev`、`libx11-dev`；
+- 安装运行和构建依赖：`compiz`、`compiz-mate`、`compizconfig-settings-manager`、`compiz-plugins`、`compiz-plugins-main`、`compiz-plugins-extra`、`compiz-dev`、`build-essential`、`pkg-config`、`libmarco-dev`、`libwnck-3-dev`、`libdecoration0-dev`、`libgtk-3-dev`、`libglib2.0-dev`、`libcairo2-dev`、`libpango1.0-dev`、`libdbus-glib-1-dev`、`libxi-dev`、`libxrender-dev`、`libx11-dev`、`xdotool`；
 - 直接编译 `gtk-window-decorator` 和 `maximizezoom`，不下载预编译第三方二进制；
 - 安装自定义装饰器和插件，保留系统自带装饰器。
 
 `scripts/apply-compiz.sh` 以桌面用户运行：安装 profile、备份旧 profile、设置会话窗口管理器。它不会在当前会话中强行替换窗口管理器，所以需要注销重登。
+
+`scripts/install-compiz-gestures.sh` 以桌面用户运行（内部按需 sudo）：安装
+`/usr/local/bin/fruit-gestures` 与 `/etc/systemd/system/fruit-gestures.service`
+（`User=桌面用户`、`SupplementaryGroups=input`、`DISPLAY=:0`、`XAUTHORITY`）；
+主安装器在 `--compiz` 时自动调用它，也可单独运行。
 
 ## 回退 / 卸载
 
@@ -109,12 +134,15 @@ gsettings set org.mate.session.required-components windowmanager marco
 gsettings set org.mate.session.required-components windowmanager marco
 ```
 
-2. 如果想保留已安装文件，只停用 Compiz，到此即可。
+2. 如果想保留已安装文件，只停用 Compiz，到此即可。手势服务可保留（Compiz 未运行时它不会发键），
+   也可用 `./scripts/install-compiz-gestures.sh --uninstall` 移除。F3 不需要额外清理：
+   keyd 不映射 F3，Apple 键盘的 `XF86LaunchA` 在 Compiz 未运行时无效果。
 
 3. 彻底移除 Compiz 可选层（可选）：
 
 ```bash
-# 先切回 Marco 并注销，然后删除自定义文件
+# 先切回 Marco 并注销，卸载手势服务，再删除自定义文件
+./scripts/install-compiz-gestures.sh --uninstall
 sudo rm -f /usr/local/bin/gtk-window-decorator \
            /usr/lib/compiz/libmaximizezoom.so \
            /usr/share/compiz/maximizezoom.xml

@@ -70,3 +70,8 @@ screen_width() {
 has_apple_keyboard() {
   grep -qiE 'Vendor=05ac|Apple Inc\. Apple Internal Keyboard' /proc/bus/input/devices 2>/dev/null
 }
+
+# 是否已安装本仓库的 Compiz 可选层（自定义 maxizezoom 插件是其标志）。
+has_compiz_layer() {
+  [ -e /usr/lib/compiz/libmaximizezoom.so ]
+}

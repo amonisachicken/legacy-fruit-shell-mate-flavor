@@ -111,17 +111,19 @@ gsettings set org.mate.peripherals-touchpad horizontal-edge-scrolling true
 `gsettings set org.mate.peripherals-touchpad tap-to-click true`，其余行为可用
 `mate-control-center` → 鼠标 → 触摸板调整。
 
-### 三指手势（Compiz Scale）
+### 三指手势（Compiz Scale，可选层）
 
-MATE 线安装 `fruit-gestures` systemd 服务（`scripts/install-gestures.sh`）：以桌面用户运行，
-通过 `SupplementaryGroups=input` 读取触摸板（`bcm5974`）的 libinput 手势。
+三指手势属于 **Compiz 可选层**，默认不安装；`./scripts/install.sh --compiz` 会调用
+`scripts/install-compiz-gestures.sh`，单独启用 Compiz 层时也运行该脚本。它安装
+`fruit-gestures` systemd 服务：以桌面用户运行，通过 `SupplementaryGroups=input`
+读取触摸板（`bcm5974`）的 libinput 手势。
 
 - 三指上滑：Compiz Scale 未激活时发送 F3 打开窗口总览；
 - 三指下滑：Scale 已激活时发送 Escape 退出；
 - Compiz 未运行时手势不做任何事（与 F3 在未装 Compiz 时无效果一致）；
 - 方向阈值默认 8（环境变量 `FRUIT_SWIPE_THRESHOLD` 可调）；服务日志 `journalctl -u fruit-gestures`；
 - 触摸板设备优先选名称含 `bcm5974` 的节点，可用环境变量 `FRUIT_TOUCHPAD_DEVICE` 强制指定；
-- 安装器默认执行，`--no-gestures` 跳过；卸载用 `scripts/install-gestures.sh --uninstall`。
+- 仅 Compiz 层安装时安装；卸载用 `scripts/install-compiz-gestures.sh --uninstall`。
 
 ## 全局菜单（AppMenu）
 
@@ -260,15 +262,15 @@ gsettings set "$TP" background-color '#1E1E1E1E1E1E'
 | 键 | 功能 | 实现 |
 |---|---|---|
 | F1 / F2 | 屏幕亮度减 / 加 | 系统原有，不动 |
-| F3 | 窗口总览（Compiz Scale 窗口检视） | Compiz Scale 插件直接绑定 `initiate_key = F3`（`key_bindings_toggle = true`，按键为切换式）；未安装/未运行 Compiz 时无效果 |
+| F3 | 窗口总览（Compiz Scale 窗口检视，可选层） | Compiz Scale 的 `initiate_key = F3`（`key_bindings_toggle = true`，切换式）；Apple 键盘的 `XF86LaunchA` 由 `commands` 插件转发为 F3；未安装/未运行 Compiz 时无效果 |
 | F4 | 直接打开 Podium 启动台 | xbindkeys → `~/.local/bin/podium-x11 gui` |
 | F6 / F7 / F8 | 上一首 / 播放暂停 / 下一首 | 系统原有，不动 |
 | F9 / F10 / F11 | 静音 / 音量减 / 音量加 | keyd → `mute` / `volumedown` / `volumeup` |
 | Caps Lock | 中英文切换 | keyd → `Ctrl+Alt+Shift+F12` → xbindkeys → `fcitx5-remote -t` |
 | 左 Command | Ctrl | keyd → `layer(control)` |
 
-- keyd 是按键映射守护进程，不负责启动桌面命令；F3/F4/CapsLock 的组合交给 xbindkeys。
-- 右上触发角在 Compiz 配置里设为空（`as_initiate_edge = `，默认关闭）；F3 由 Compiz Scale 的 `as_initiate_key = F3` 直接触发窗口总览，`as_key_bindings_toggle = true` 让 F3 成为切换键（再按一次或按 Esc/选择窗口关闭）。物理 F3 在 `fnmode=3` 下发出 `KEY_SCALE`，keyd 的 `scale = f3` 将其转为 F3。
+- keyd 是按键映射守护进程，不负责启动桌面命令；F4/CapsLock 的组合交给 xbindkeys。
+- 右上触发角在 Compiz 配置里设为空（`as_initiate_edge = `，默认关闭）；F3 由 Compiz Scale 的 `as_initiate_key = F3` 直接触发窗口总览，`as_key_bindings_toggle = true` 让 F3 成为切换键（再按一次或按 Esc/选择窗口关闭）。Apple 键盘在 `fnmode=3` 下物理 F3 发出 `XF86LaunchA`，由 Compiz 的 `commands` 插件转发为 `xdotool key F3`；标准键盘直接发 F3。**keyd 不映射 F3**，所以未安装 Compiz 层时 F3 不会有任何 Compiz 效果。
 - CapsLock 由 keyd 转成专用组合（X11 下直接抓 `Caps_Lock` 不稳定），再由 xbindkeys 调用
   `fcitx5-remote -t`，不再切换大小写锁定。
 - keyd 配置在 `/etc/keyd/default.conf`（`[ids] *` 并排除 `Video Bus` `0019:0000:0006`）；
