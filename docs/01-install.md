@@ -52,7 +52,7 @@ curl -fsSL https://.../install.sh | sh -s -- --compiz
 6. `install-chromium-wrapper.sh`（sudo，若已安装 Chromium）：安装 `/usr/local/bin/chromium` wrapper 与 Chromium `.desktop` 覆盖，避免 `appmenu-gtk-module` 重复加载导致段错误；并在 `/etc/chromium/master_preferences` 设置新 profile 默认关闭“使用系统标题栏和边框”、外观使用 GTK；
 7. `install-dock.sh`（用户级）：从官方 release 安装 Plank Reloaded（官方 `.deb`）、Fruit Plank 主题、Caja/设置中心图标覆盖、回收站启动器、可选 Podium X11；若已安装 Chromium，Dock 固定项指向 wrapper 桌面文件；
 8. `install-fcitx5.sh`：fcitx5 配置、环境变量、自启动；
-9. `apply-mate.sh`：通过 gsettings/dconf 写入 GTK、Marco、面板、快捷键、触摸板水平滚动等设置；在用户 `gtk.css` 追加 Caja 前进/后退按钮隐藏文字标签的规则；
+9. `apply-mate.sh`：通过 gsettings/dconf 写入 GTK、Marco、面板、快捷键、触摸板自然滚动/水平滚动等设置；在用户 `gtk.css` 追加 Caja 前进/后退按钮隐藏文字标签和移除历史下拉箭头的规则；
 10. 仅在 `--compiz` 时：在 `apply-mate.sh` 之后由 `apply-compiz.sh` 写入 Compiz profile 并把 MATE 的 `windowmanager` 切到 `compiz`。详见 [10-compiz.md](10-compiz.md)。
 
 需要输入一次 sudo 密码；安装完成后注销并重新登录一次最稳妥。启用 Compiz 时同样需要注销重登。

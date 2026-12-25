@@ -71,9 +71,10 @@ gset org.mate.interface gtk-shell-shows-app-menu true
 gset org.mate.interface gtk-shell-shows-menubar true
 gset_str org.mate.interface gtk-im-module 'fcitx'
 
-# 触摸板水平滚动：Podium 用横向滚动切换启动台页面；MATE 默认关闭
-# 两指/边缘水平滚动。
+# 触摸板：默认开启自然滚动和水平滚动；Podium 用横向滚动切换启动台页面。
+# MATE 默认关闭自然滚动及两指/边缘水平滚动。
 if gsettings list-keys org.mate.peripherals-touchpad >/dev/null 2>&1; then
+  gset org.mate.peripherals-touchpad natural-scroll true
   gset org.mate.peripherals-touchpad horizontal-two-finger-scrolling true
   gset org.mate.peripherals-touchpad horizontal-edge-scrolling true
 fi
@@ -162,6 +163,47 @@ toolbar #Forward label {
     margin: 0;
 }
 /* <<< legacy-fruit-shell caja toolbar labels <<< */
+EOF
+    } >> "$GTK3_CSS"
+  fi
+fi
+
+# Caja 前进/后退旁的历史下拉箭头：它是 GtkMenuToolButton 内部的
+# GtkMenuButton（CSS 节点 button.popup）。只移除箭头按钮；主按钮、键盘快捷键
+# 和“转到”菜单里的历史列表都保留。
+# GTK CSS 没有 display:none：用 opacity 隐藏，并用负 margin 折叠箭头
+# 那个 16px GtkImage 占用的宽度，否则工具栏上会留下空位。
+if [ "${DRY_RUN:-0}" -eq 1 ]; then
+  printf '    [dry-run] 确保 %s 含 Caja 历史箭头隐藏规则\n' "$GTK3_CSS"
+else
+  mkdir -p "$GTK3_DIR"
+  if ! grep -q 'legacy-fruit-shell caja history arrows' "$GTK3_CSS" 2>/dev/null; then
+    {
+      if [ -s "$GTK3_CSS" ]; then printf '\n'; fi
+      cat <<'EOF'
+/* >>> legacy-fruit-shell caja history arrows >>> */
+/* Back/Forward 旁的历史下拉箭头是 GtkMenuToolButton 内部的 GtkMenuButton
+   (button.popup)。隐藏它并用负 margin 折叠 16px 图标的宽度；主按钮保留。 */
+toolbar #Back button.popup,
+toolbar #Forward button.popup {
+    opacity: 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border-width: 0;
+    background: none;
+    box-shadow: none;
+}
+
+toolbar #Back button.popup image,
+toolbar #Forward button.popup image {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0 -8px;
+}
+/* <<< legacy-fruit-shell caja history arrows <<< */
 EOF
     } >> "$GTK3_CSS"
   fi

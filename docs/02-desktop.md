@@ -49,7 +49,8 @@ gsettings set org.mate.caja.desktop volumes-visible false
 
 Caja 的“后退 / 前进”按钮标签由 `GtkUIManager` 创建的 toolbutton 承担。
 UI XML 中的 toolitem 名称会成为 GTK widget 名，所以可以直接用用户级 GTK CSS
-只隐藏这两个按钮的文字，不需要重新编译 Caja，也不必修改全局工具栏样式：
+隐藏这两个按钮的文字，并移除旁边的历史下拉箭头，不需要重新编译 Caja，也不必
+修改全局工具栏样式：
 
 ```css
 /* ~/.config/gtk-3.0/gtk.css，由 scripts/apply-mate.sh 幂等追加 */
@@ -63,22 +64,50 @@ toolbar #Forward label {
 }
 ```
 
-- 仅隐藏 Back/Forward 文字；`图标视图` 等其它工具栏标签不受影响；
+“后退历史 / 前进历史”箭头是 `GtkMenuToolButton` 内部的一个 `GtkMenuButton`
+（CSS 节点 `button.popup`），tooltip 由 Caja 的 navigation action 设置。只移除这个
+箭头按钮，保留主按钮和键盘快捷键：
+
+```css
+toolbar #Back button.popup,
+toolbar #Forward button.popup {
+    opacity: 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border-width: 0;
+    background: none;
+    box-shadow: none;
+}
+
+toolbar #Back button.popup image,
+toolbar #Forward button.popup image {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0 -8px;
+}
+```
+
+- 标签和箭头之外，Back/Forward 主按钮、快捷键和“转到”菜单里的历史列表都保留；
+- 箭头图标是 16px 的 `GtkImage`；GTK CSS 不支持 `display:none`，所以用 `opacity:0` 配合负 margin 折叠它占用的宽度，否则工具栏会留下空位；
 - 不使用 `org.mate.interface toolbar-style=icons`，因为那会隐藏所有 MATE 应用工具栏的标签；
 - GTK 不会在运行中重新加载用户 `gtk.css`，重启 Caja 或重新登录后生效（`caja --quit` 后再次启动也可）；
 - 已在 Caja 1.26.4 实测。
 
 ## 触摸板
 
-`apply-mate.sh` 会启用 MATE 触摸板的水平滚动：
+`apply-mate.sh` 默认开启 MATE 触摸板的自然滚动和水平滚动：
 
 ```bash
+gsettings set org.mate.peripherals-touchpad natural-scroll true
 gsettings set org.mate.peripherals-touchpad horizontal-two-finger-scrolling true
 gsettings set org.mate.peripherals-touchpad horizontal-edge-scrolling true
 ```
 
-这样 Podium 启动台可以接收横向滚动事件并左右翻页。MATE 默认这两项为 `false`。
-自然滚动、轻点等沿用 MATE 默认值；可用 `mate-control-center` → 鼠标 → 触摸板调整。
+这样 Podium 启动台可以接收横向滚动事件并左右翻页。MATE 默认关闭自然滚动和这两项
+水平滚动。轻点等其他行为沿用 MATE 默认值；可用 `mate-control-center` → 鼠标 → 触摸板调整。
 
 ## 全局菜单（AppMenu）
 

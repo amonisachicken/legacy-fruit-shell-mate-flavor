@@ -15,6 +15,8 @@
 | Podium 触摸板横向不翻页 | 确认 `org.mate.peripherals-touchpad horizontal-two-finger-scrolling` 和 `horizontal-edge-scrolling` 为 `true`；重新运行 `./scripts/apply-mate.sh` |
 | 顶部面板仍是白字/深底 | 确认已运行新版 `install-themes.sh`（主题 CSS 有 `legacy-fruit-shell MATE panel foreground` 覆盖块），且 gtk-theme 为 EasySur-* |
 | Caja 前进/后退仍显示文字标签 | 确认 `~/.config/gtk-3.0/gtk.css` 含 `legacy-fruit-shell caja toolbar labels` 段；重启 Caja 或重新登录。不要用 `org.mate.interface toolbar-style=icons`，那会影响全部工具栏 |
+| Caja 前进/后退旁仍有历史下拉箭头 | 确认 `~/.config/gtk-3.0/gtk.css` 含 `legacy-fruit-shell caja history arrows` 段；GTK 不会运行中重载 CSS，重启 Caja 或重新登录 |
+| 触摸板自然滚动没开 | `gsettings get org.mate.peripherals-touchpad natural-scroll` 应为 `true`；运行 `./scripts/apply-mate.sh`；必要时注销重登 |
 | 输入法/托盘图标过大 | 确认已运行新版 `install-themes.sh`（主题 CSS 含 `-NaTrayApplet-icon-size: 16px`），然后重启面板或注销重登 |
 | Chromium 新 profile 顶部仍有系统标题栏 / 外观不是 GTK | 确认 `/etc/chromium/master_preferences` 的 `browser.custom_chrome_frame` 为 `true`、`extensions.theme.system_theme` 为 `1`，并用全新 profile 首次启动（不要加 `--no-first-run`）；已有 profile 到“外观”里手动关闭“使用系统标题栏和边框”、主题选“使用 GTK” |
 | Chromium 从 Dock 启动仍闪退 | 检查 `~/.config/plank/dock1/launchers/chromium.dockitem` 的 `Launcher` 应指向 `/usr/local/share/applications/chromium.desktop`；旧的 `/usr/share/applications/chromium.desktop` 会走 `/usr/bin/chromium`。重新运行 `./scripts/install-dock.sh` |
