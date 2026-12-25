@@ -5,4 +5,4 @@
 command -v xdotool >/dev/null 2>&1 || exit 0
 pgrep -x compiz >/dev/null 2>&1 || exit 0
 # 与 configs/compiz/compizconfig/Default.ini 的 [scale] s0_initiate_key 保持一致
-exec xdotool key --clearmodifiers shift+alt+Up
+exec xdotool key shift+alt+Up
