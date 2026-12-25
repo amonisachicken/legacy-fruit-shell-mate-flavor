@@ -49,7 +49,8 @@ gset_str org.mate.interface gtk-theme "$THEME"
 gset_str org.mate.interface icon-theme "$ICONS"
 gset_str org.mate.interface font-name 'Inter 10'
 gset_str org.mate.interface document-font-name 'Inter 10'
-if fc-list 2>/dev/null | grep -qi 'Cascadia Code'; then
+# 不用 grep -q：pipefail 下 grep 提前退出会让 fc-list 收到 SIGPIPE 而误判为未安装。
+if fc-list 2>/dev/null | grep -i 'Cascadia Code' >/dev/null; then
   MONO_FONT='Cascadia Code 10'
 else
   MONO_FONT='Monospace 10'
