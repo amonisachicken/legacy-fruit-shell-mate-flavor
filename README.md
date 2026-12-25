@@ -2,6 +2,7 @@
 
 给 2011 年及更早的 MacBook（以及任意 MATE / Debian 系机器）用的、macOS 风格但**完全自由**的 MATE 桌面：
 EasySur 窗口主题、WhiteSur 图标、Plank Reloaded Dock、AppMenu 全局菜单、主题切换面板小程序。
+另有一个**默认关闭的可选 Compiz 层**：纯 Zoom 最大化动画、Grid 侧半屏和修补后的标题栏输入处理，见 [docs/10-compiz.md](docs/10-compiz.md)。
 
 **不含任何 Apple 壁纸、Windows 字体、SF Pro 或没有许可证的第三方主题。**
 
@@ -40,9 +41,14 @@ curl -fsSL https://.../install.sh | sh -s -- --dark
 
 # 不要 Dock / 不要输入法 / 再自己应用
 curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
+
+# 可选 Compiz 层（当前仅 Debian 12/13 的 Compiz 0.8.18）
+curl -fsSL https://.../install.sh | sh -s -- --compiz
 ```
 
-也支持 `--no-apps --no-themes --no-wallpapers --no-panel-plugin --dry-run`。
+也支持 `--compiz --no-apps --no-themes --no-wallpapers --no-panel-plugin --dry-run`。
+
+Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz（不依赖 Fusion Icon），提供纯 Zoom 的最大化/还原动画、Grid 贴靠和修补后的标题栏事件窗口。Ubuntu 24.04 / Mint 22 的 Compiz 0.9 目前不受支持，安装脚本会明确拒绝。详见 [docs/10-compiz.md](docs/10-compiz.md)。
 
 ## 特性
 
@@ -57,6 +63,7 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 | Dock | Plank Reloaded（官方预编译 `.deb`，不编译），Fruit-Light / Fruit-Dark 原创主题，底部居中 48 px，关闭悬停放大 |
 | 启动台 | Podium X11 v0.1.3，`Super+Space`（可选）；读取 MATE 当前壁纸 |
 | 窗口 | EasySur-Light / Dark，Marco 读 Metacity 主题，左侧红黄绿按钮 |
+| 可选 Compiz 层 | Compiz 0.8.18 + 自定义装饰器 + maximizezoom 插件；默认不安装，`--compiz` 启用 |
 | 图标 | WhiteSur / WhiteSur-light / WhiteSur-dark（GPL-3.0）|
 | 壁纸 | 完全由 MATE 桌面设置决定；项目只附带 6 张壁纸资产（仅安装，不设默认）|
 | 字体 | Inter、Noto Sans CJK；Cascadia Code 可选 |
@@ -90,7 +97,8 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 ├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
 ├── Podium X11 v0.1.3              Apache-2.0（可选，仅 x86_64）
 ├── Plank Reloaded 0.11.179        GPL-3.0（官方 .deb）
-└── MATE / fcitx5                  GPL/LGPL（apt）
+├── MATE / fcitx5                  GPL/LGPL（apt）
+└── Compiz 0.8.18（可选）          GPL/LGPL（apt；装饰器/插件源码随仓库，安装时编译）
 ```
 
 ## 目录
@@ -103,6 +111,8 @@ configs/mate/apps/          # Caja / MATE 控制中心 desktop 覆盖
 configs/plank/themes/       # Fruit Plank 主题
 configs/icons/              # Caja / MATE 控制中心图标覆盖
 configs/fcitx5/             # 输入法配置
+configs/compiz/             # 可选 Compiz profile
+compiz/                     # 可选 Compiz 层的 gwd / maximizezoom 源码
 panel-applet/src/           # C 写的 MATE 主题切换小程序
 panel-applet/*.mate-panel-applet
 panel-applet/*.service      # D-Bus 激活文件
@@ -131,6 +141,10 @@ sudo ./scripts/install-wallpapers.sh
 ./scripts/install-dock.sh
 ./scripts/install-fcitx5.sh
 ./scripts/apply-mate.sh --mode light
+
+# 可选 Compiz 层
+sudo ./scripts/install-compiz.sh
+./scripts/apply-compiz.sh
 ```
 
 ### 容器内测试
@@ -151,10 +165,14 @@ cd container
 - 若已安装 Chromium，安装器会安装 `/usr/local/bin/chromium` wrapper，让 Chromium 只通过 `GTK_MODULES` 加载全局菜单模块（见 docs/02-desktop.md）；如果 Chromium 是之后才装的，需要重新运行 wrapper 安装脚本；
 - `fcitx5-frontend-qt6`、Cascadia Code 等是可选包，缺失时安装器会跳过；
 - Podium 只有 x86_64 预编译包，其他架构会跳过启动台，Dock 仍可用；
+- Compiz 可选层目前只支持 Compiz 0.8.18（Debian 12/13）；不支持 Ubuntu 24.04 / Mint 22 的 Compiz 0.9；
+- Compiz 层不使用 Fusion Icon / Emerald，通过 MATE 会话的 `windowmanager` 设置启动；
 - 老机器的 Broadcom Wi-Fi、AMD GPU、摄像头等硬件驱动不在本项目范围内。
 
 ## 许可
 
 本项目脚本、配置、原创 Plank 主题、壁纸和面板小程序：MIT。
 WhiteSur 图标及图标覆盖衍生：GPL-3.0。
+可选 Compiz 层的 `gtk-window-decorator` 源码：LGPL-2.0-or-later（含部分 GPL-2.0-or-later 的 fvwm2 代码）；
+`maximizezoom` 插件：GPL-2.0-or-later。许可全文见 `LICENSES/`。
 上游组件的许可见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。

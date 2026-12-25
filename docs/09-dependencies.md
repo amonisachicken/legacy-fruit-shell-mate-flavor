@@ -15,7 +15,8 @@
 ├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
 ├── Podium X11 v0.1.3              Apache-2.0（可选，仅 x86_64）
 ├── Plank Reloaded 0.11.179        GPL-3.0（官方 .deb）
-└── MATE / fcitx5                  GPL/LGPL（apt）
+├── MATE / fcitx5                  GPL/LGPL（apt）
+└── Compiz 0.8.18（可选）          GPL/LGPL（apt；装饰器与插件源码随仓库，安装时编译）
 ```
 
 ## apt 包（install-apps.sh）
@@ -32,6 +33,19 @@
 `python3`、`python3-gi`、`gir1.2-gtk-3.0`。
 
 可选：`fonts-cascadia-code`、`fonts-noto-color-emoji`、`fcitx5-frontend-qt5`、`fcitx5-frontend-qt6`。
+
+## Compiz 可选层（仅 `--compiz`）
+
+运行时：`compiz`、`compiz-mate`、`compizconfig-settings-manager`、`compiz-plugins`、
+`compiz-plugins-main`、`compiz-plugins-extra`。
+
+构建：`compiz-dev`、`build-essential`、`pkg-config`、`libmarco-dev`、`libwnck-3-dev`、
+`libdecoration0-dev`、`libgtk-3-dev`、`libglib2.0-dev`、`libcairo2-dev`、`libpango1.0-dev`、
+`libdbus-glib-1-dev`、`libxi-dev`、`libxrender-dev`、`libx11-dev`。
+
+源码：`compiz/gtk-window-decorator`（LGPL-2.0-or-later；部分 fvwm2 代码 GPL-2.0-or-later）和
+`compiz/maximizezoom`（GPL-2.0-or-later）。安装脚本在目标机器上编译，不下载预编译二进制。
+当前只支持 Compiz 0.8.18（Debian 12/13）；Ubuntu 24.04 / Mint 22 的 Compiz 0.9 会被脚本拒绝。
 
 ## 上游资产（安装时下载，SHA256 校验）
 
@@ -57,5 +71,7 @@ Podium 在 `~/.cache/legacy-fruit-shell/`；Plank Reloaded 的 `.deb` 在 `~/.ca
 
 - `LICENSE`：MIT（脚本、配置、原创 Plank 主题、壁纸、面板小程序）
 - `LICENSES/GPL-3.0.txt`：GPL-3.0 全文
+- `LICENSES/GPL-2.0-or-later.txt`：GPL-2.0-or-later 全文（Compiz 装饰器中的 fvwm2 代码、maximizezoom 插件）
+- `LICENSES/LGPL-2.0-or-later.txt`：LGPL-2.0-or-later 全文（Compiz gtk-window-decorator）
 - `configs/icons/NOTICE.md`：图标衍生出处
 - `THIRD_PARTY_LICENSES.md`：上游组件许可汇总

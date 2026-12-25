@@ -54,6 +54,25 @@ xfreerdp3 /v:127.0.0.1:13393 /u:pantheon /p:mate /cert:ignore
 （`startwm.sh` 直接 `dbus-run-session -- mate-session`；容器里没有 systemd，由
 `entrypoint.sh` 手动起 xrdp-sesman / xrdp。）
 
+## Compiz 可选层
+
+Compiz 层默认不安装。要在这个容器里验证：
+
+```bash
+# 1. 安装 Compiz 依赖、自定义 gwd 和 maximizezoom（容器内 root）
+podman exec debian-mate bash -lc \
+  'cd /home/pantheon/legacy-fruit-shell-mate-flavor && ./scripts/install-compiz.sh'
+
+# 2. 写入 profile 并切换 MATE windowmanager（容器内 pantheon，需要会话环境）
+BUS=$(podman exec debian-mate cat /tmp/pantheon-bus)
+podman exec debian-mate bash -lc "su - pantheon -c \"export DISPLAY=:99 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS='$BUS' XDG_CURRENT_DESKTOP=MATE XDG_SESSION_TYPE=x11; cd ~/legacy-fruit-shell-mate-flavor && ./scripts/apply-compiz.sh\""
+
+# 3. 重启会话；start-session.sh 会同时清理旧的 Compiz / gwd
+podman exec debian-mate bash /home/pantheon/legacy-fruit-shell-mate-flavor/container/start-session.sh
+```
+
+验证：`pgrep -a compiz` 应为 `compiz ccp`，`readlink /proc/$(pgrep -u pantheon -x gtk-window-deco)/exe` 应为 `/usr/local/bin/gtk-window-decorator`，`grep maximizezoom /proc/$(pgrep -u pantheon -x compiz)/maps` 应能匹配到插件。切回 Marco 用 `gsettings set org.mate.session.required-components windowmanager marco` 后再重启会话。
+
 ## 测试注意
 
 - 容器内 `pantheon` 有 NOPASSWD sudo，方便安装器跑 apt / 写系统目录；这只是测试镜像的行为；

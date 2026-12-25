@@ -14,6 +14,7 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 - MATE 1.26 及以上（marco 1.26、mate-panel 1.26/1.27）
 - X11 会话（MATE 默认；Wayland 未测试）
 - x86_64；Podium 预编译包仅 x86_64，其它架构自动跳过启动台
+- 可选 Compiz 层另有更窄范围：仅 Compiz 0.8.18（Debian 12/13），不支持 Ubuntu 24.04 / Mint 22 的 Compiz 0.9
 
 安装器开头会检查：
 
@@ -33,24 +34,28 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 
 # 只下载/检查，不改系统
 curl -fsSL https://.../install.sh | sh -s -- --dry-run
+
+# 可选 Compiz 层（仅 Debian 12/13 的 Compiz 0.8.18）
+curl -fsSL https://.../install.sh | sh -s -- --compiz
 ```
 
 支持：`--light`、`--dark`、`--no-apps`、`--no-themes`、`--no-wallpapers`、
-`--no-panel-plugin`、`--no-dock`、`--no-fcitx`、`--no-apply`、`--dry-run`。
+`--no-panel-plugin`、`--no-dock`、`--no-fcitx`、`--no-apply`、`--compiz`、`--dry-run`。
 
 ## 安装器做了什么
 
 1. 下载本仓库 tar 包到 `~/.local/share/legacy-fruit-shell-mate-flavor`（先清空再解包，天然幂等）；
-2. `install-apps.sh`（sudo）：apt 安装 MATE 组件、`mate-tweak`、fcitx5、appmenu 相关包、编译依赖；
+2. `install-apps.sh`（sudo）：apt 安装 MATE 组件、`mate-tweak`、fcitx5、appmenu 相关包、编译依赖；若指定 `--compiz`，紧接着由 `install-compiz.sh` 安装 Compiz 0.8.18、编译自定义装饰器与插件；
 3. `install-themes.sh`（sudo）：下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）与 WhiteSur 图标（GPL-3.0），安装到 `/usr/share/themes`、`/usr/share/icons`，并给 EasySur 主题追加 MATE 面板前景色 CSS（Light 黑字 / Dark 白字）；
 4. `install-wallpapers.sh`（sudo）：安装 6 张自由壁纸到 `/usr/share/backgrounds/legacy-fruit-shell`（**不设默认**）；
 5. `install-panel-applet.sh`：编译主题切换小程序（C）+ 安装 `.mate-panel-applet`、D-Bus service、面板布局 `fruit.layout`、电源菜单 `fruit-power.desktop`；
 6. `install-chromium-wrapper.sh`（sudo，若已安装 Chromium）：安装 `/usr/local/bin/chromium` wrapper 与 Chromium `.desktop` 覆盖，避免 `appmenu-gtk-module` 重复加载导致段错误；并在 `/etc/chromium/master_preferences` 设置新 profile 默认关闭“使用系统标题栏和边框”、外观使用 GTK；
 7. `install-dock.sh`（用户级）：从官方 release 安装 Plank Reloaded（官方 `.deb`）、Fruit Plank 主题、Caja/设置中心图标覆盖、回收站启动器、可选 Podium X11；若已安装 Chromium，Dock 固定项指向 wrapper 桌面文件；
 8. `install-fcitx5.sh`：fcitx5 配置、环境变量、自启动；
-9. `apply-mate.sh`：通过 gsettings/dconf 写入 GTK、Marco、面板、快捷键、触摸板水平滚动等设置；在用户 `gtk.css` 追加 Caja 前进/后退按钮隐藏文字标签的规则。
+9. `apply-mate.sh`：通过 gsettings/dconf 写入 GTK、Marco、面板、快捷键、触摸板水平滚动等设置；在用户 `gtk.css` 追加 Caja 前进/后退按钮隐藏文字标签的规则；
+10. 仅在 `--compiz` 时：在 `apply-mate.sh` 之后由 `apply-compiz.sh` 写入 Compiz profile 并把 MATE 的 `windowmanager` 切到 `compiz`。详见 [10-compiz.md](10-compiz.md)。
 
-需要输入一次 sudo 密码；安装完成后注销并重新登录一次最稳妥。
+需要输入一次 sudo 密码；安装完成后注销并重新登录一次最稳妥。启用 Compiz 时同样需要注销重登。
 
 ## 手动安装
 
@@ -72,6 +77,10 @@ sudo ./scripts/install-chromium-wrapper.sh   # 已安装 Chromium 时，需在 D
 ./scripts/install-dock.sh
 ./scripts/install-fcitx5.sh
 ./scripts/apply-mate.sh --mode light
+
+# 可选 Compiz 层（必须在基础层安装后）
+sudo ./scripts/install-compiz.sh
+./scripts/apply-compiz.sh
 ```
 
 ## 安装后
@@ -84,6 +93,7 @@ sudo ./scripts/install-chromium-wrapper.sh   # 已安装 Chromium 时，需在 D
 - 输入法 `Ctrl+Space` 切换，`fcitx5-remote -n` 应为 `pinyin`；
 - 输入法/托盘图标依赖 `org.mate.panel enable-sni-support true`（`apply-mate.sh` 已设置），
   X11 下通知区会显示在时钟左侧；GTK3 应用的菜单显示在顶栏（`~/.config/gtk-3.0/settings.ini`）。
+- 如果启用了 Compiz：注销重登后窗口管理器应为 Compiz，`gsettings get org.mate.session.required-components windowmanager` 返回 `'compiz'`；退出/切换见 [10-compiz.md](10-compiz.md)。
 
 ## 卸载
 
@@ -105,6 +115,23 @@ rm -rf ~/.local/share/legacy-fruit-shell-mate-flavor \
        ~/.config/plank ~/.config/fcitx5 ~/.config/fruit-shell \
        ~/.config/autostart/{plank,appmenu-registrar,org.fcitx.Fcitx5,dev.podium.PodiumX11}.desktop
 # 从 ~/.config/gtk-3.0/settings.ini 的 gtk-modules 行去掉 appmenu-gtk-module
+```
+
+如果启用过 Compiz 可选层，先切回 Marco 并注销重登：
+
+```bash
+gsettings set org.mate.session.required-components windowmanager marco
+```
+
+然后移除可选层：
+
+```bash
+sudo rm -f /usr/local/bin/gtk-window-decorator \
+           /usr/lib/compiz/libmaximizezoom.so \
+           /usr/share/compiz/maximizezoom.xml
+rm -rf ~/.config/compiz
+sudo apt remove compiz compiz-mate compizconfig-settings-manager \
+                compiz-plugins compiz-plugins-main compiz-plugins-extra
 ```
 
 最后在“外观”里恢复原来的主题/图标/面板布局，或 `dconf reset -f /org/mate/panel/`（注销重登）。

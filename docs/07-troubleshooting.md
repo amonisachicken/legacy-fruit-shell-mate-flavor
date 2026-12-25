@@ -22,3 +22,9 @@
 | 输入法不出候选 | 确认 `/etc/environment` 和 `org.mate.interface gtk-im-module` 都是 fcitx；注销重登 |
 | 面板布局怎么恢复默认 | `gsettings set org.mate.panel default-layout 'default'; mate-panel --reset` 后启动面板 |
 | 想只恢复面板 | `dconf reset -f /org/mate/panel/` 再注销重登 |
+| 启用 Compiz 后仍启动 Marco | `gsettings get org.mate.session.required-components windowmanager` 应为 `'compiz'`；确认 `compiz --version` 是 0.8.18；注销重登（改设置不会即时换窗口管理器） |
+| Compiz 最大化没有 Zoom | 确认用 `--compiz` 安装过且 `/usr/lib/compiz/libmaximizezoom.so` 存在；当前 profile 应为 `Default`，`[core]` 插件列表含 `maximizezoom`；重新运行 `sudo ./scripts/install-compiz.sh` 后注销重登 |
+| Compiz 下“关于”等小对话框关闭按钮 / 最大化窗口按钮点击区偏移 | 使用仓库中修补后的 gwd（`compiz/gtk-window-decorator`）；运行 `sudo ./scripts/install-compiz.sh`，然后注销重登。只重启 Compiz 不会换掉正在运行的 gwd |
+| Compiz 菜单淡入淡出 | 使用仓库 `configs/compiz/compizconfig/Default.ini`；Animation 的菜单 Open/Close 行应为 `animation:None`，重新运行 `./scripts/apply-compiz.sh` 后注销重登 |
+| Compiz 起不来或版本不对 | 本层只支持 Compiz 0.8.18；Ubuntu 24.04 / Mint 22 的 Compiz 0.9 会被 `install-compiz.sh` 拒绝。切回 Marco：`gsettings set org.mate.session.required-components windowmanager marco` |
+| 关闭“关于”等对话框后 Compiz 退出 / 回退到 Marco | 保留 profile 的 `s0_close_matches`，其中应排除 `Dialog` / `ModalDialog`；重新运行 `./scripts/apply-compiz.sh` 并注销重登。Compiz 0.8.18 对对话框做关闭 Zoom 动画在部分环境会崩溃 |

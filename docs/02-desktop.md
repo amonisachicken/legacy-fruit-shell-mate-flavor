@@ -174,6 +174,10 @@ gsettings set org.mate.Marco.general theme 'EasySur-Light'
 gsettings set org.mate.Marco.general button-layout 'close,minimize,maximize:'
 ```
 
+### 可选 Compiz 层
+
+默认仍使用 Marco。若显式启用 Compiz 可选层（`./scripts/install.sh --compiz` 或先运行 `sudo ./scripts/install-compiz.sh` 再运行 `./scripts/apply-compiz.sh`），窗口管理器和装饰器会切到 Compiz + 本项目修补的 `gtk-window-decorator`；标题栏按钮、Grid 贴靠、最大化 Zoom、菜单动画和窗口输入事件仍保持本项目的 MATE 主题外观。详见 [10-compiz.md](10-compiz.md)。
+
 ## 快捷键
 
 | 快捷键 | 动作 | 实现 |

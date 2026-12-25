@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<compiz>
+  <plugin name="maximizezoom">
+    <short>Maximize Zoom</short>
+    <long>Pure zoom animation for maximizing and restoring windows</long>
+    <category>Effects</category>
+    <deps>
+      <relation type="after">
+        <plugin>animation</plugin>
+        <plugin>decoration</plugin>
+      </relation>
+    </deps>
+    <screen>
+      <option name="duration" type="int">
+        <short>Duration</short>
+        <long>Animation duration in milliseconds</long>
+        <default>280</default>
+        <min>50</min>
+        <max>2000</max>
+      </option>
+    </screen>
+  </plugin>
+</compiz>
