@@ -27,7 +27,8 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 4. 从上游下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）和 WhiteSur 图标（GPL-3.0）；
 5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；安装 Plank Reloaded 官方预编译包；
 6. 可选安装 Podium X11 启动台（Apache-2.0，仅 x86_64）；
-7. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
+7. 如果系统已有 Chromium，安装 `/usr/local/bin/chromium` wrapper 与桌面覆盖，避免全局菜单模块重复加载导致 Chromium 段错误；
+8. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
 
 需要输入一次 sudo 密码。安装完成后注销/重新登录一次，让 `/etc/environment` 与自启动项完全生效。
 
@@ -58,7 +59,7 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 | 壁纸 | 完全由 MATE 桌面设置决定；项目只附带 6 张壁纸资产（仅安装，不设默认）|
 | 字体 | Inter、Noto Sans CJK；Cascadia Code 可选 |
 | 输入法 | fcitx5 + 拼音/云拼音；`org.mate.interface gtk-im-module=fcitx` |
-| 全局菜单 | `mate-applet-appmenu`（面板小程序）+ `appmenu-gtk3-module`（GTK3）+ `appmenu-registrar` |
+| 全局菜单 | `mate-applet-appmenu`（面板小程序）+ `appmenu-gtk3-module`（GTK3）+ `appmenu-registrar`；Chromium 通过专用 wrapper 加载模块 |
 
 ## 非自由内容策略
 
@@ -145,7 +146,7 @@ cd container
 
 - 目标：Debian 12+ / Ubuntu 24.04+ / Linux Mint 22+，MATE 1.26+，X11，x86_64；
 - 全局菜单依赖 `appmenu-gtk3-module`：只对 GTK3 应用自动生效；
-- Chromium 对 `GTK_MODULES` 的特殊情况需额外包装（见 docs/02-desktop.md）；
+- 若已安装 Chromium，安装器会安装 `/usr/local/bin/chromium` wrapper，让 Chromium 只通过 `GTK_MODULES` 加载全局菜单模块（见 docs/02-desktop.md）；如果 Chromium 是之后才装的，需要重新运行 wrapper 安装脚本；
 - `fcitx5-frontend-qt6`、Cascadia Code 等是可选包，缺失时安装器会跳过；
 - Podium 只有 x86_64 预编译包，其他架构会跳过启动台，Dock 仍可用；
 - 老机器的 Broadcom Wi-Fi、AMD GPU、摄像头等硬件驱动不在本项目范围内。

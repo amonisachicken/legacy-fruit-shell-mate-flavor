@@ -1,0 +1,43 @@
+#!/bin/sh
+# Chromium launcher for the Legacy Fruit Shell MATE desktop.
+#
+# Why this wrapper is not just `chromium`:
+#   * Chromium 156 on Debian 13 segfaults when appmenu-gtk3-module is loaded from
+#     GTK settings (settings.ini / XSettings). Loading the same module via
+#     GTK_MODULES works. Other GTK apps still use ~/.config/gtk-3.0/settings.ini.
+#   * So for Chromium only: use a private XDG_CONFIG_HOME that does not contain
+#     the user's gtk-3.0/settings.ini, and set GTK_MODULES=appmenu-gtk-module.
+#   * Keep the normal Chromium profile at ~/.config/chromium unless the caller
+#     already passed --user-data-dir.
+set -eu
+GTK_CFG="${XDG_RUNTIME_DIR:-/tmp}/chromium-gtk-config"
+mkdir -p "$GTK_CFG/gtk-3.0"
+# Preserve other GTK config files (bookmarks, css, ...), but never settings.ini.
+if [ -d "$HOME/.config/gtk-3.0" ]; then
+  for f in "$HOME/.config/gtk-3.0"/*; do
+    [ -e "$f" ] || continue
+    base=$(basename "$f")
+    [ "$base" = "settings.ini" ] && continue
+    ln -sf "$f" "$GTK_CFG/gtk-3.0/$base"
+  done
+fi
+# Low-memory legacy machines (2 GB class): limit renderer processes and stop
+# BackForwardCache from keeping whole pages alive after navigation. This is
+# keyed on MemTotal so 4 GB / 8 GB machines keep stock Chromium defaults.
+mem_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+if [ "${mem_kb:-0}" -gt 0 ] && [ "${mem_kb:-0}" -lt 2621440 ]; then
+  set -- --renderer-process-limit=2 --disable-features=BackForwardCache "$@"
+fi
+# Keep the user's normal Chromium profile unless an explicit one was supplied.
+have_udd=0
+for arg in "$@"; do
+  case "$arg" in
+    --user-data-dir|--user-data-dir=*) have_udd=1 ;;
+  esac
+done
+if [ "$have_udd" -eq 0 ]; then
+  set -- --user-data-dir="$HOME/.config/chromium" "$@"
+fi
+export XDG_CONFIG_HOME="$GTK_CFG"
+export GTK_MODULES=appmenu-gtk-module
+exec /usr/bin/chromium --lang=zh-CN "$@"
