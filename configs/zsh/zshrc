@@ -1,0 +1,30 @@
+# ~/.zshrc — 全机型维护 shell（zsh）
+# 只启用 zsh-syntax-highlighting 和 zsh-autosuggestions 两个插件。
+# Debian 与 Arch 的插件路径不同，这里按 Debian → Arch 顺序探测。
+HISTFILE=~/.zsh_history
+HISTSIZE=20000
+SAVEHIST=20000
+setopt append_history share_history hist_ignore_dups hist_ignore_space interactive_comments
+
+autoload -Uz compinit
+compinit
+
+PROMPT='%F{cyan}%n@%m%f:%F{yellow}%~%f%# '
+
+# 先 autosuggestions，syntax-highlighting 必须最后加载
+for _plugin in \
+  /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+do
+  [ -r "$_plugin" ] && source "$_plugin"
+done
+unset _plugin
+
+# >>> nvm >>>
+# 如果本机装了 nvm（Node/DSH），自动加载；没有则跳过。
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+# <<< nvm <<<

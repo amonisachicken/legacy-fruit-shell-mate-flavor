@@ -31,6 +31,9 @@ PKGS=(
 
   # For compiling the panel applet
   python3 python3-gi gir1.2-gtk-3.0
+
+  # Maintenance shell (port of the XFCE project line)
+  zsh zsh-autosuggestions zsh-syntax-highlighting
 )
 
 OPTIONAL=(

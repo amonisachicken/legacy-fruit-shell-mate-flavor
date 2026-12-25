@@ -6,6 +6,7 @@
 #   ./scripts/install.sh --no-dock --no-fcitx
 #   ./scripts/install.sh --compiz        # optional Compiz layer
 #   ./scripts/install.sh --keyboard      # 强制安装 Apple 键盘映射（keyd + xbindkeys）
+#   ./scripts/install.sh --no-zsh        # 保留现有登录 shell，不装 zsh 配置
 #   ./scripts/install.sh --dry-run
 #
 # Run as a normal user; calls sudo internally when needed.
@@ -17,6 +18,7 @@ WITH_APPS=1 WITH_THEMES=1 WITH_WALLPAPERS=1
 WITH_DOCK=1 WITH_FCITX=1 WITH_APPLY=1 WITH_PLUGIN=1
 WITH_COMPIZ=0
 WITH_KEYBOARD=""   # 空 = 自动（检测到 Apple 键盘才装）
+WITH_ZSH=1
 DRY_RUN=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -32,8 +34,9 @@ while [ $# -gt 0 ]; do
     --compiz) WITH_COMPIZ=1 ;;
     --keyboard) WITH_KEYBOARD=1 ;;
     --no-keyboard) WITH_KEYBOARD=0 ;;
+    --no-zsh) WITH_ZSH=0 ;;
     --dry-run) DRY_RUN=1 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) die "未知参数：$1" ;;
   esac
   shift
@@ -94,6 +97,12 @@ if [ "$WITH_KEYBOARD" -eq 1 ]; then
 else
   log "未检测到 Apple 键盘，跳过 keyd/xbindkeys 映射（可用 --keyboard 强制）"
 fi
+if [ "$WITH_ZSH" -eq 1 ]; then
+  args=(); [ "$DRY_RUN" -eq 1 ] && args+=(--dry-run)
+  "$REPO_DIR/scripts/install-zsh.sh" "${args[@]}"
+else
+  log "跳过 zsh 配置（--no-zsh）"
+fi
 if [ "$WITH_APPLY" -eq 1 ] && [ "$DRY_RUN" -eq 0 ]; then
   "$REPO_DIR/scripts/apply-mate.sh" --mode "$MODE"
   if [ "$WITH_COMPIZ" -eq 1 ]; then
@@ -110,6 +119,9 @@ printf '    图标：%s\n' "$(gsettings get org.mate.interface icon-theme | tr -
 printf '    窗口按钮：%s\n' "$(gsettings get org.mate.Marco.general button-layout)"
 printf '    会话窗口管理器：%s\n' "$(gsettings get org.mate.session.required-components windowmanager | tr -d "'")"
 printf '    面板：%s\n' "$(command -v mate-panel >/dev/null && echo '就绪' || echo '未安装')"
+if [ "$WITH_ZSH" -eq 1 ]; then
+  printf '    登录 shell：%s\n' "$(getent passwd "$(id -un)" | cut -d: -f7)"
+fi
 if [ "$WITH_KEYBOARD" -eq 1 ]; then
   printf '    keyd：%s\n' "$(systemctl is-active keyd 2>/dev/null || echo '未运行')"
   printf '    xbindkeys：%s\n' "$(pgrep -x xbindkeys >/dev/null && echo '运行中' || echo '未运行（注销重登后自动启动）')"

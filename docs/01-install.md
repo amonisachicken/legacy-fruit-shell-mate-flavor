@@ -41,11 +41,14 @@ curl -fsSL https://.../install.sh | sh -s -- --compiz
 # 强制/跳过 Apple 键盘映射（keyd + xbindkeys；默认按 Apple 键盘自动判断）
 curl -fsSL https://.../install.sh | sh -s -- --keyboard
 curl -fsSL https://.../install.sh | sh -s -- --no-keyboard
+
+# 保留现有登录 shell，不装 zsh 配置
+curl -fsSL https://.../install.sh | sh -s -- --no-zsh
 ```
 
 支持：`--light`、`--dark`、`--no-apps`、`--no-themes`、`--no-wallpapers`、
 `--no-panel-plugin`、`--no-dock`、`--no-fcitx`、`--no-apply`、`--compiz`、
-`--keyboard`、`--no-keyboard`、`--dry-run`。
+`--keyboard`、`--no-keyboard`、`--no-zsh`、`--dry-run`。
 
 ## 安装器做了什么
 
@@ -58,6 +61,7 @@ curl -fsSL https://.../install.sh | sh -s -- --no-keyboard
 7. `install-dock.sh`（用户级）：从官方 release 安装 Plank Reloaded（官方 `.deb`）、Fruit Plank 主题、Caja/设置中心图标覆盖、回收站启动器、可选 Podium X11；若已安装 Chromium，Dock 固定项指向 wrapper 桌面文件；
 8. `install-fcitx5.sh`：fcitx5 配置、环境变量、自启动；
 8.5. `install-keyboard.sh`（检测到 Apple 键盘或 `--keyboard` 时）：安装 keyd/xbindkeys/rofi，写入 `/etc/keyd/default.conf`（F9–F11 音量、左 Command→Ctrl、CapsLock→组合键）、`~/.xbindkeysrc`（F3 窗口切换、F4 Podium、组合键切 fcitx5）与 `~/.config/autostart/xbindkeys.desktop`；
+8.6. `install-zsh.sh`（`--no-zsh` 可跳过）：安装 zsh + zsh-autosuggestions + zsh-syntax-highlighting，备份并注入 `~/.zshrc`（保留已有 nvm 块，zshrc 自身也带 nvm 加载），把登录默认 shell 切到 `/usr/bin/zsh`；
 9. `apply-mate.sh`：通过 gsettings/dconf 写入 GTK、Marco、面板、快捷键、触摸板自然滚动/水平滚动/轻点、mate-terminal 默认 profile（字体/配色/尺寸）等设置；在用户 `gtk.css` 追加 Caja 前进/后退按钮隐藏文字标签和移除历史下拉箭头的规则；
 10. 仅在 `--compiz` 时：在 `apply-mate.sh` 之后由 `apply-compiz.sh` 写入 Compiz profile 并把 MATE 的 `windowmanager` 切到 `compiz`。详见 [10-compiz.md](10-compiz.md)。
 

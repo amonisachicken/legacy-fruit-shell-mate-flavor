@@ -30,6 +30,7 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 6. 如果系统已有 Chromium，安装 `/usr/local/bin/chromium` wrapper 与桌面覆盖，避免全局菜单模块重复加载导致 Chromium 段错误，并把新 profile 默认设为：关闭“使用系统标题栏和边框”、外观使用 GTK；
 7. 安装 Plank Reloaded 官方预编译包，并可选安装 Podium X11（Apache-2.0，仅 x86_64）；Dock 的 Chromium 固定项指向 wrapper；
    检测到 Apple 键盘时安装 **keyd + xbindkeys** 映射（F3 窗口切换、F4 Podium、F9–F11 音量、左 Command→Ctrl、CapsLock 中英文切换）；
+   安装 **zsh**（+ autosuggestions/syntax-highlighting 插件）、注入 `~/.zshrc` 并把登录默认 shell 切到 zsh，mate-terminal 新窗口即用 zsh；
 8. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
 
 需要输入一次 sudo 密码。安装完成后注销/重新登录一次，让 `/etc/environment` 与自启动项完全生效。
@@ -50,6 +51,7 @@ curl -fsSL https://.../install.sh | sh -s -- --compiz
 也支持 `--compiz --no-apps --no-themes --no-wallpapers --no-panel-plugin --dry-run`。
 
 `--keyboard` 强制安装 Apple 键盘映射，`--no-keyboard` 跳过；不指定时按是否检测到 Apple 内置键盘自动决定。
+`--no-zsh` 保留现有登录 shell，不安装 zsh 配置。
 
 Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz（不依赖 Fusion Icon），提供纯 Zoom 的最大化/还原动画、Grid 贴靠和修补后的标题栏事件窗口。Ubuntu 24.04 / Mint 22 的 Compiz 0.9 目前不受支持，安装脚本会明确拒绝。详见 [docs/10-compiz.md](docs/10-compiz.md)。
 
@@ -72,7 +74,7 @@ Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz
 | 字体 | Inter、Noto Sans CJK；Cascadia Code 可选 |
 | 输入法 | fcitx5 + 拼音/云拼音；`org.mate.interface gtk-im-module=fcitx` |
 | 全局菜单 | `mate-applet-appmenu`（面板小程序）+ `appmenu-gtk3-module`（GTK3）+ `appmenu-registrar`；Chromium 通过专用 wrapper 加载模块 |
-| 终端 | mate-terminal 默认 profile：Cascadia Code 10（无则系统等宽）、深色底 `#1e1e1e`、90×24、16 色调色板（与 XFCE 线 `terminalrc` 同一套） |
+| 终端 | mate-terminal 默认 profile：Cascadia Code 10（无则系统等宽）、深色底 `#1e1e1e`、90×24、16 色调色板（与 XFCE 线 `terminalrc` 同一套）；默认 shell 为 **zsh**（`~/.zshrc` + 两个插件，nvm 块兼容） |
 | 键盘映射 | keyd（F9–F11 音量、左 Command→Ctrl、CapsLock→`Ctrl+Alt+Shift+F12`）+ xbindkeys（F3 `rofi -show window`、F4 `podium-x11 toggle`、组合键切 fcitx5）；检测到 Apple 键盘才装 |
 
 ## 非自由内容策略
@@ -116,6 +118,7 @@ configs/mate/apps/          # Caja / MATE 控制中心 desktop 覆盖
 configs/plank/themes/       # Fruit Plank 主题
 configs/icons/              # Caja / MATE 控制中心图标覆盖
 configs/fcitx5/             # 输入法配置
+configs/zsh/zshrc           # 维护用 zsh 配置
 configs/keyd/default.conf   # Apple 键盘映射（keyd）
 configs/xbindkeys/          # xbindkeys 自定义按键
 configs/autostart/          # xbindkeys 自启动
