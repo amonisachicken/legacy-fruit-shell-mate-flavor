@@ -1,8 +1,0 @@
-#!/bin/sh
-# fruit-overview — F3：触发 Compiz Scale“窗口总览”（不移动鼠标，不依赖触发角）。
-# 未安装/未运行 Compiz 时无任何效果。
-[ -n "${DISPLAY:-}" ] || exit 0
-command -v xdotool >/dev/null 2>&1 || exit 0
-pgrep -x compiz >/dev/null 2>&1 || exit 0
-# 与 configs/compiz/compizconfig/Default.ini 的 [scale] s0_initiate_key 保持一致
-exec xdotool key shift+alt+Up

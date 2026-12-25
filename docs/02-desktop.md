@@ -248,7 +248,7 @@ gsettings set "$TP" background-color '#1E1E1E1E1E1E'
 | 键 | 功能 | 实现 |
 |---|---|---|
 | F1 / F2 | 屏幕亮度减 / 加 | 系统原有，不动 |
-| F3 | 窗口总览（Compiz Scale 窗口检视） | xbindkeys → `/usr/local/bin/fruit-overview`（直接发送 Scale 快捷键，不移动鼠标，也不依赖右上触发角；未安装/未运行 Compiz 时无效果） |
+| F3 | 窗口总览（Compiz Scale 窗口检视） | Compiz Scale 插件直接绑定 `initiate_key = F3`（`key_bindings_toggle = true`，按键为切换式）；未安装/未运行 Compiz 时无效果 |
 | F4 | 直接打开 Podium 启动台 | xbindkeys → `~/.local/bin/podium-x11 gui` |
 | F6 / F7 / F8 | 上一首 / 播放暂停 / 下一首 | 系统原有，不动 |
 | F9 / F10 / F11 | 静音 / 音量减 / 音量加 | keyd → `mute` / `volumedown` / `volumeup` |
@@ -256,7 +256,7 @@ gsettings set "$TP" background-color '#1E1E1E1E1E1E'
 | 左 Command | Ctrl | keyd → `layer(control)` |
 
 - keyd 是按键映射守护进程，不负责启动桌面命令；F3/F4/CapsLock 的组合交给 xbindkeys。
-- 右上触发角在 Compiz 配置里设为空（`s0_initiate_edge = `，默认关闭）；F3 通过 `fruit-overview` 发送 Scale 快捷键（`s0_initiate_key = <Shift><Alt>Up`）打开窗口总览。
+- 右上触发角在 Compiz 配置里设为空（`as_initiate_edge = `，默认关闭）；F3 由 Compiz Scale 的 `as_initiate_key = F3` 直接触发窗口总览，`as_key_bindings_toggle = true` 让 F3 成为切换键（再按一次或按 Esc/选择窗口关闭）。物理 F3 在 `fnmode=3` 下发出 `KEY_SCALE`，keyd 的 `scale = f3` 将其转为 F3。
 - CapsLock 由 keyd 转成专用组合（X11 下直接抓 `Caps_Lock` 不稳定），再由 xbindkeys 调用
   `fcitx5-remote -t`，不再切换大小写锁定。
 - keyd 配置在 `/etc/keyd/default.conf`（`[ids] *` 并排除 `Video Bus` `0019:0000:0006`）；
