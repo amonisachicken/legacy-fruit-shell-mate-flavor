@@ -23,7 +23,7 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 
 1. 检查 Debian 系 + MATE；
 2. 克隆仓库到 `~/.local/share/legacy-fruit-shell-mate-flavor`；
-3. 用 apt 安装 fcitx5、MATE 组件、`mate-applet-appmenu`、`appmenu-gtk3-module`、`appmenu-registrar`、面板小程序编译依赖等；
+3. 用 apt 安装 fcitx5、MATE 组件、`mate-tweak`、`mate-applet-appmenu`、`appmenu-gtk3-module`、`appmenu-registrar`、面板小程序编译依赖等；
 4. 从上游下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）和 WhiteSur 图标（GPL-3.0）；
 5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；安装 Plank Reloaded 官方预编译包；
 6. 可选安装 Podium X11 启动台（Apache-2.0，仅 x86_64）；
@@ -50,6 +50,7 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 | 顶部面板 | 28 px；全局菜单；80% 不透明背景，浅色模式浅底黑字/深色模式深底白字；Apple 图标与文字/图标随主题换色；右侧顺序为通知区 → 时钟 → 主题切换 → 电源 |
 | 主题切换 | 时钟旁月亮/太阳小程序：左键切换 EasySur 浅/深色（不重建面板，面板文字/图标与 Apple 图标一起更新）；右键打开外观设置；壁纸不随主题切换 |
 | 触摸板 | 启用两指/边缘水平滚动，Podium 启动台可用横向滚动翻页 |
+| 桌面图标 | 默认隐藏主文件夹、计算机、网络、回收站、挂载卷等系统图标；可用 MATE Tweak 调整 |
 | Dock | Plank Reloaded（官方预编译 `.deb`，不编译），Fruit-Light / Fruit-Dark 原创主题，底部居中 48 px，关闭悬停放大 |
 | 启动台 | Podium X11 v0.1.3，`Super+Space`（可选）；读取 MATE 当前壁纸 |
 | 窗口 | EasySur-Light / Dark，Marco 读 Metacity 主题，左侧红黄绿按钮 |

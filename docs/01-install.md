@@ -41,7 +41,7 @@ curl -fsSL https://.../install.sh | sh -s -- --dry-run
 ## 安装器做了什么
 
 1. 下载本仓库 tar 包到 `~/.local/share/legacy-fruit-shell-mate-flavor`（先清空再解包，天然幂等）；
-2. `install-apps.sh`（sudo）：apt 安装 MATE 组件、fcitx5、appmenu 相关包、编译依赖；
+2. `install-apps.sh`（sudo）：apt 安装 MATE 组件、`mate-tweak`、fcitx5、appmenu 相关包、编译依赖；
 3. `install-themes.sh`（sudo）：下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）与 WhiteSur 图标（GPL-3.0），安装到 `/usr/share/themes`、`/usr/share/icons`，并给 EasySur 主题追加 MATE 面板前景色 CSS（Light 黑字 / Dark 白字）；
 4. `install-wallpapers.sh`（sudo）：安装 6 张自由壁纸到 `/usr/share/backgrounds/legacy-fruit-shell`（**不设默认**）；
 5. `install-panel-applet.sh`：编译主题切换小程序（C）+ 安装 `.mate-panel-applet`、D-Bus service、面板布局 `fruit.layout`、电源菜单 `fruit-power.desktop`；
@@ -75,6 +75,7 @@ sudo ./scripts/install-wallpapers.sh
 ## 安装后
 
 - 面板应为 28 px 顶栏：苹果菜单 · 全局菜单 · （通知区）· 时钟 · 主题切换 · 电源；浅色模式浅底黑字，深色模式深底白字；
+- 桌面默认隐藏主文件夹、计算机、网络、回收站、挂载卷等系统图标（MATE Tweak 可调整）；
 - 主题切换部件：左键切换 EasySur 浅/深色，右键打开外观设置；
 - Dock 为 Plank Reloaded，底部居中，48 px；
 - `Super+Space` 呼出 Podium（如果安装了）；触摸板横向滚动可翻页；

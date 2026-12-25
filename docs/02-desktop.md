@@ -29,6 +29,22 @@ MATE 专用覆盖块，所以切换 gtk-theme 时会自动重载，不需要重�
 > 不显示自定义图标；`menu` 对象可以设置 `use-custom-icon`/`custom-icon`，才能做到 Apple 图标。
 > 图标固定安装在 `/usr/share/icons/hicolor/scalable/apps/`：`fruit-start.svg`（深色 Apple，浅色面板）和 `fruit-start-dark.svg`（白色 Apple，深色面板）；`apply-mate.sh` 按主题切换 Apple 菜单对象的 `custom-icon`。
 
+## 桌面图标
+
+`apply-mate.sh` 参照开发机当前 MATE Tweak 设置，默认关闭以下系统图标：
+
+```bash
+gsettings set org.mate.caja.desktop home-icon-visible false
+gsettings set org.mate.caja.desktop computer-icon-visible false
+gsettings set org.mate.caja.desktop network-icon-visible false
+gsettings set org.mate.caja.desktop trash-icon-visible false
+gsettings set org.mate.caja.desktop volumes-visible false
+```
+
+`org.mate.background show-desktop-icons` 总开关保持用户设置（开发机当前为 `true`），
+因此桌面上的文件/文件夹仍由 Caja 显示，只是不再出现上述系统快捷图标。
+也可以直接运行 `mate-tweak` → 桌面，重新勾选需要的图标。
+
 ## 触摸板
 
 `apply-mate.sh` 会启用 MATE 触摸板的水平滚动：

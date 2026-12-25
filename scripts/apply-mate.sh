@@ -78,6 +78,16 @@ if gsettings list-keys org.mate.peripherals-touchpad >/dev/null 2>&1; then
   gset org.mate.peripherals-touchpad horizontal-edge-scrolling true
 fi
 
+# 桌面系统图标：参照开发机当前 MATE Tweak 设置，默认隐藏主文件夹、计算机、
+# 网络、回收站和挂载卷；用户文件图标仍由 org.mate.background show-desktop-icons
+# 控制，安装器不强制改变该总开关。
+if gsettings list-keys org.mate.caja.desktop >/dev/null 2>&1; then
+  for key in home-icon-visible computer-icon-visible network-icon-visible \
+             trash-icon-visible volumes-visible; do
+    gset org.mate.caja.desktop "$key" false
+  done
+fi
+
 # GTK3 全局菜单模块：写 ~/.config/gtk-3.0/settings.ini（合并已有值），
 # 避免依赖登录时注入 GTK_MODULES；XSettings 不发布 Gtk/Modules，不会被覆盖。
 GTK3_DIR="$HOME/.config/gtk-3.0"

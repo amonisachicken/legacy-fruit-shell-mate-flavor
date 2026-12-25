@@ -23,7 +23,7 @@ PKGS=(
   fonts-inter fonts-noto-cjk
 
   # MATE desktop + apps (mate-screenshot is part of mate-utils)
-  mate-desktop-environment-core mate-panel marco caja mate-control-center
+  mate-desktop-environment-core mate-panel marco caja mate-control-center mate-tweak
   mate-applet-appmenu mate-utils mate-screensaver
   mate-terminal mate-power-manager mate-notification-daemon
   mate-system-monitor featherpad pluma

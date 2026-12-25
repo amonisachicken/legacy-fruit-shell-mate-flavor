@@ -28,7 +28,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         xorg xserver-xorg-core xserver-xorg-legacy xorgxrdp xrdp xvfb \
         xauth x11-xserver-utils xdotool x11-utils sudo \
         mate-desktop-environment-core mate-panel mate-applets mate-utils \
-        mate-applet-appmenu mate-applet-brisk-menu mate-screensaver \
+        mate-applet-appmenu mate-applet-brisk-menu mate-screensaver mate-tweak \
         marco caja caja-common mate-terminal \
         appmenu-gtk3-module appmenu-registrar \
         pluma featherpad \

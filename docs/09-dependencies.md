@@ -27,7 +27,7 @@
 `fcitx5-frontend-gtk3`、`fcitx5-frontend-gtk4`、`fonts-inter`、`fonts-noto-cjk`、
 `mate-desktop-environment-core`、`mate-panel`、`marco`、`caja`、`mate-control-center`、
 `mate-applet-appmenu`、`mate-utils`、`mate-screensaver`、`mate-terminal`、
-`mate-power-manager`、`mate-notification-daemon`、`mate-system-monitor`、
+`mate-power-manager`、`mate-notification-daemon`、`mate-system-monitor`、`mate-tweak`、
 `featherpad`、`pluma`、`appmenu-gtk3-module`、`appmenu-registrar`、
 `python3`、`python3-gi`、`gir1.2-gtk-3.0`。
 
