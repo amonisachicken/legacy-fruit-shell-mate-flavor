@@ -284,17 +284,9 @@ Plank Reloaded（官方预编译 `.deb`），底部居中，48 px，关闭悬停
 
 ### BAMF 与神灯最小化
 
-Compiz 的 Magic Lamp（神灯）最小化依赖窗口的 `_NET_WM_ICON_GEOMETRY` 属性；该属性由
-Plank Reloaded 通过 BAMF（`bamfdaemon`）更新。登录或会话重启时 `bamfdaemon` 可能早于
-X 授权就绪而失败，并触发 systemd 启动频率限制，导致 Plank 拿不到 matcher、最小化只能
-缩到鼠标指针。`install-dock.sh` 会安装用户 drop-in
-`~/.config/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf`，先等待 X 可用再启动并
-放宽重试。若仍遇到，可执行：
-
-```bash
-systemctl --user reset-failed bamfdaemon && systemctl --user start bamfdaemon
-pkill -x plank; plank >/dev/null 2>&1 &
-```
-
-然后确认窗口已有 `_NET_WM_ICON_GEOMETRY`（`xprop -id <窗口> _NET_WM_ICON_GEOMETRY`）。
+Plank Reloaded 通过 BAMF（`bamfdaemon`）更新窗口的 `_NET_WM_ICON_GEOMETRY`；Compiz 的
+Magic Lamp（神灯）最小化依赖该属性。`bamfdaemon` 的用户 drop-in 属于 **Compiz 可选层**，
+由 `apply-compiz.sh` 安装（`~/.config/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf`）。
+未安装 Compiz 层时不会安装它；神灯最小化的说明与手动恢复命令见
+`docs/10-compiz.md` 的“神灯最小化与 bamfdaemon”一节。
 

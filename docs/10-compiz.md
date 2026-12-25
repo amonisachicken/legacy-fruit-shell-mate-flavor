@@ -24,7 +24,7 @@
 2. 从仓库源码编译并安装自定义 `gtk-window-decorator`；
 3. 编译并安装 `maximizezoom` Compiz 插件；
 4. 安装 **fruit-gestures** 三指手势 systemd 服务（`scripts/install-compiz-gestures.sh`）；
-5. 在 `apply-mate.sh` 之后写入本项目的 Compiz profile（含 Scale 的 F3 绑定、`commands` 插件把 Apple 键盘的 `XF86LaunchA` 转发为 F3），并把 MATE 的窗口管理器切到 Compiz。
+5. 在 `apply-mate.sh` 之后写入本项目的 Compiz profile（含 Scale 的 F3 绑定、`commands` 插件把 Apple 键盘的 `XF86LaunchA` 转发为 F3），安装保证神灯最小化落到 Dock 的 bamfdaemon 用户 drop-in，并把 MATE 的窗口管理器切到 Compiz。
 
 F3 完全由 Compiz 层处理：未安装 Compiz 层时 keyd/xbindkeys 不映射 F3，Apple 键盘的物理 F3
 （`XF86LaunchA`）和标准键盘的 F3 都不会触发任何项目行为。
@@ -110,6 +110,28 @@ gsettings set org.mate.session.required-components windowmanager marco
   读取 bcm5974 的 libinput 手势：上滑 F3 打开窗口总览、下滑 Escape 退出。细节见
   `docs/02-desktop.md`。
 
+### 神灯最小化与 bamfdaemon
+
+Compiz 的 Magic Lamp（神灯）最小化依赖窗口属性 `_NET_WM_ICON_GEOMETRY`，该属性由
+Plank Reloaded 通过 BAMF（`bamfdaemon`）更新。登录或会话重启时 `bamfdaemon` 可能早于
+X 授权就绪而启动，报 `Authorization required... cannot open display: :0`，快速失败并触发
+systemd start-limit；Plank 拿不到 BAMF matcher，窗口缺少图标几何，神灯最小化就只能缩到
+鼠标指针。
+
+Compiz 层通过 `apply-compiz.sh` 安装用户 drop-in
+`~/.config/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf`：先循环等待
+`xdpyinfo` 成功（最多 15 秒），并设置 `StartLimitIntervalSec=0`、`RestartSec=2`。随后
+`daemon-reload`、`reset-failed`、`start bamfdaemon`。若仍遇到缩到指针，可执行：
+
+```bash
+systemctl --user reset-failed bamfdaemon && systemctl --user start bamfdaemon
+pkill -x plank; plank >/dev/null 2>&1 &
+```
+
+并确认窗口已有 `_NET_WM_ICON_GEOMETRY`（`xprop -id <窗口> _NET_WM_ICON_GEOMETRY`）。
+该 drop-in 由 `scripts/apply-compiz.sh` 安装，单独从基础层启用 Compiz 时也会一并安装；
+`configs/compiz/bamfdaemon.service.d/` 是它的源文件。
+
 ## 安装器做了什么
 
 `scripts/install-compiz.sh` 以 root 运行，会：
@@ -143,6 +165,10 @@ gsettings set org.mate.session.required-components windowmanager marco
 ```bash
 # 先切回 Marco 并注销，卸载手势服务，再删除自定义文件
 ./scripts/install-compiz-gestures.sh --uninstall
+# 可选：移除 Compiz 层安装的 bamfdaemon drop-in（保留也无害，Plank 的图标几何仍受益）
+rm -f ~/.config/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf
+rmdir ~/.config/systemd/user/bamfdaemon.service.d 2>/dev/null || true
+systemctl --user daemon-reload
 sudo rm -f /usr/local/bin/gtk-window-decorator \
            /usr/lib/compiz/libmaximizezoom.so \
            /usr/share/compiz/maximizezoom.xml
@@ -161,7 +187,7 @@ sudo apt autoremove
 - 注销后仍显示 Marco：`gsettings get org.mate.session.required-components windowmanager` 应为 `'compiz'`；确认 `compiz` 进程存在；
 - Compiz 起不来：确认 `compiz --version` 是 0.8.18，并且 `/usr/local/bin/gtk-window-decorator` 可执行；看 `~/.xsession-errors` 或会话日志；
 - 最大化没有 Zoom：确认当前 Compiz profile 是 `Default`，且 `[core]` 插件列表包含 `maximizezoom`；确认 `ccsm` 中有该插件；
-- 神灯（Magic Lamp）最小化缩到鼠标指针而不是 Dock 图标：Plank Reloaded 依赖 `bamfdaemon` 设置 `_NET_WM_ICON_GEOMETRY`；若 `bamfdaemon` 因启动早于 X 授权而 failed，运行 `systemctl --user reset-failed bamfdaemon && systemctl --user start bamfdaemon` 并重启 Plank（`pkill -x plank; plank &`）。MATE 线的 `install-dock.sh` 已安装 `~/.config/systemd/user/bamfdaemon.service.d/10-wait-for-x.conf`（等待 X + 放宽重试），见 `docs/02-desktop.md`；
+- 神灯（Magic Lamp）最小化缩到鼠标指针而不是 Dock 图标：见“神灯最小化与 bamfdaemon”一节；`apply-compiz.sh` 安装的 drop-in 会等待 X 就绪，若仍失败按该节命令重启 `bamfdaemon` 与 Plank；
 - 菜单淡入淡出：本层配置已把动画菜单行的 Open/Close 设为 `animation:None`；若手工改过，可在 CCSM → Animation 中把菜单/弹出菜单的 Open/Close 设回 None；
 - 关闭按钮/按钮点击区偏移：重新运行 `sudo ./scripts/install-compiz.sh` 安装最新自定义装饰器，注销重登；只重启 Compiz 或 Fusion Icon 不会替换正在运行的 gwd；
 - 需要重新构建：删除 `/usr/local/bin/gtk-window-decorator` 和插件后重新运行安装脚本即可；构建需要 `compiz-dev` 及 gwd 依赖（脚本会自动安装）；

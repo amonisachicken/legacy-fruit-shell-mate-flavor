@@ -56,7 +56,7 @@ curl -fsSL https://.../install.sh | sh -s -- --compiz
 `--no-terminal-wrapper`（`--terminal-desktop` 才启用 desktop 覆盖）、`--no-browser-policies`、
 `--no-maple`（`--maple-source <目录>` 指定本地字体目录）、`--no-power`、`--no-dns-lock`。
 
-Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz（不依赖 Fusion Icon），提供纯 Zoom 的最大化/还原动画、Grid 贴靠、修补后的标题栏事件窗口、Scale 窗口总览（F3）与触摸板三指手势（`fruit-gestures` 服务）。Ubuntu 24.04 / Mint 22 的 Compiz 0.9 目前不受支持，安装脚本会明确拒绝。详见 [docs/10-compiz.md](docs/10-compiz.md)。
+Compiz 层默认不安装、不启用。它使用 MATE 会话直接启动 Compiz（不依赖 Fusion Icon），提供纯 Zoom 的最大化/还原动画、Grid 贴靠、修补后的标题栏事件窗口、Scale 窗口总览（F3）、触摸板三指手势（`fruit-gestures` 服务），以及保证神灯（Magic Lamp）最小化落到 Dock 的 `bamfdaemon` 用户 drop-in。Ubuntu 24.04 / Mint 22 的 Compiz 0.9 目前不受支持，安装脚本会明确拒绝。详见 [docs/10-compiz.md](docs/10-compiz.md)。
 
 ## 特性
 
