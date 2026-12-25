@@ -5,10 +5,10 @@ set -euo pipefail
 
 CACHE_DIR=${LEGACY_FRUIT_CACHE:-/var/cache/legacy-fruit-shell}
 
-# ─── EasySur v1.2.0 (MATE + Cinnamon + GTK 3/4 + Metacity 1+3) ──────
-EASY_URL="https://github.com/amonisachicken/easysur-gtk-theme/releases/download/v1.2.0/EasySur-v1.2.0-themes.tar.xz"
-EASY_SHA="506ec6cd436402a1587a4b2dcc657a04034d90d6b3c27d6bbdb88c5cb712bd2b"
-EASY_ARCHIVE="$CACHE_DIR/EasySur-v1.2.0-themes.tar.xz"
+# ─── EasySur v1.2.1 (MATE + Cinnamon + GTK 3/4 + Metacity 1+3) ──────
+EASY_URL="https://github.com/amonisachicken/easysur-gtk-theme/releases/download/v1.2.1/EasySur-v1.2.1-themes.tar.xz"
+EASY_SHA="98e1acb50d3a29809ef7735e3b5f9c588742f0db0b9a8b31a50105700d86e5f2"
+EASY_ARCHIVE="$CACHE_DIR/EasySur-v1.2.1-themes.tar.xz"
 
 # WhiteSur-icon-theme (GPL-3.0, Vinceliuice) — light / dark variants
 WHITE_URL="https://codeload.github.com/vinceliuice/WhiteSur-icon-theme/tar.gz/refs/tags/2026-09-10"
@@ -43,7 +43,7 @@ download() { # url dest sha
 download "$EASY_URL" "$EASY_ARCHIVE" "$EASY_SHA"
 download "$WHITE_URL" "$WHITE_ARCHIVE" "$WHITE_SHA"
 
-log "EasySur v1.2.0 → $THEME_DEST"
+log "EasySur v1.2.1 → $THEME_DEST"
 if [ "$DRY_RUN" -eq 1 ]; then
   printf '    [dry-run] tar -xJf %s -C %s\n' "$EASY_ARCHIVE" "$THEME_DEST"
 else

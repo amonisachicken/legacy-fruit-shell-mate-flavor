@@ -24,7 +24,7 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 1. 检查 Debian 系 + MATE；
 2. 克隆仓库到 `~/.local/share/legacy-fruit-shell-mate-flavor`；
 3. 用 apt 安装 fcitx5、MATE 组件、`mate-applet-appmenu`、`appmenu-gtk3-module`、`appmenu-registrar`、Plank、面板小程序编译依赖等；
-4. 从上游下载 EasySur v1.2.0（GTK + Metacity/Marco，MIT）和 WhiteSur 图标（GPL-3.0）；
+4. 从上游下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）和 WhiteSur 图标（GPL-3.0）；
 5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；
 6. 可选安装 Podium X11 启动台（Apache-2.0，仅 x86_64）；
 7. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
@@ -81,7 +81,7 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 └── Caja / MATE 控制中心图标覆盖（WhiteSur 衍生，GPL-3.0）
 
 安装时获取（自由许可）
-├── EasySur v1.2.0（GTK + Metacity）MIT
+├── EasySur v1.2.1（GTK + Metacity）MIT
 ├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
 ├── Podium X11 v0.1.2              Apache-2.0（可选，仅 x86_64）
 └── MATE / Plank / fcitx5          GPL/LGPL（apt）

@@ -42,7 +42,7 @@ curl -fsSL https://.../install.sh | sh -s -- --dry-run
 
 1. 下载本仓库 tar 包到 `~/.local/share/legacy-fruit-shell-mate-flavor`（先清空再解包，天然幂等）；
 2. `install-apps.sh`（sudo）：apt 安装 MATE 组件、fcitx5、Plank、appmenu 相关包、编译依赖；
-3. `install-themes.sh`（sudo）：下载 EasySur v1.2.0（GTK + Metacity/Marco，MIT）与 WhiteSur 图标（GPL-3.0），安装到 `/usr/share/themes`、`/usr/share/icons`；
+3. `install-themes.sh`（sudo）：下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）与 WhiteSur 图标（GPL-3.0），安装到 `/usr/share/themes`、`/usr/share/icons`；
 4. `install-wallpapers.sh`（sudo）：安装 6 张自由壁纸到 `/usr/share/backgrounds/legacy-fruit-shell`（**不设默认**）；
 5. `install-panel-applet.sh`：编译主题切换小程序（C）+ 安装 `.mate-panel-applet`、D-Bus service、面板布局 `fruit.layout`、电源菜单 `fruit-power.desktop`；
 6. `install-dock.sh`（用户级）：Plank Dock、Fruit Plank 主题、Caja/设置中心图标覆盖、回收站启动器、可选 Podium X11；

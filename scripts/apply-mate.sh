@@ -94,6 +94,29 @@ else
   mv "$tmp_ini" "$GTK3_INI"
 fi
 
+# 全局菜单对齐：app 标题（纯 Latin，Inter）与中文菜单（回退 Noto Sans CJK）
+# 的字体基线差 1px。给 appmenu 的 menubar 统一指定 Noto Sans CJK SC 为首选
+# 字体，使 Latin 与 CJK 都使用同一套字体度量；中英文界面都能对齐。
+GTK3_CSS="$GTK3_DIR/gtk.css"
+if [ "${DRY_RUN:-0}" -eq 1 ]; then
+  printf '    [dry-run] 确保 %s 含 appmenu 基线对齐规则\n' "$GTK3_CSS"
+else
+  mkdir -p "$GTK3_DIR"
+  if ! grep -q 'legacy-fruit-shell appmenu baseline' "$GTK3_CSS" 2>/dev/null; then
+    {
+      if [ -s "$GTK3_CSS" ]; then printf '\n'; fi
+      cat <<'EOF'
+/* >>> legacy-fruit-shell appmenu baseline >>> */
+/* 统一 app 标题与菜单文字的回退字体，避免 Inter 与 Noto Sans CJK 的基线差 1px */
+menubar.-vala-panel-appmenu-private {
+    font-family: "Noto Sans CJK SC", "Inter", sans-serif;
+}
+/* <<< legacy-fruit-shell appmenu baseline <<< */
+EOF
+    } >> "$GTK3_CSS"
+  fi
+fi
+
 # ---------------------------------------------------------------- 窗口管理器（Marco）
 log "Marco 主题：$THEME（metacity-1）"
 gset_str org.mate.Marco.general theme "$THEME"

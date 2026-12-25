@@ -29,6 +29,14 @@
   gsettings set org.mate.interface gtk-shell-shows-app-menu true
   gsettings set org.mate.interface gtk-shell-shows-menubar true
   ```
+- 对齐：`apply-mate.sh` 会向 `~/.config/gtk-3.0/gtk.css` 合并一条只作用于 appmenu menubar 的规则：
+  ```css
+  menubar.-vala-panel-appmenu-private {
+      font-family: "Noto Sans CJK SC", "Inter", sans-serif;
+  }
+  ```
+  原因：app 标题是纯 Latin（Inter），中文菜单项会回退到 Noto Sans CJK，两者字体基线相差 1 px；
+  让整个 appmenu menubar 统一首选 Noto Sans CJK 后，中英文界面的标题与菜单项基线一致。
 - 通知区：`org.mate.panel enable-sni-support true` 之后，fcitx5 等 StatusNotifierItem 才会出现在时钟右侧（X11 下 MATE 1.27 的通知区会带一个小的折叠/菜单按钮）；
 - Chromium 对 `GTK_MODULES` / `settings.ini` 的模块加载有段错误历史：可给 Chromium 写包装脚本，设置 `GTK_MODULES` 和私有 `XDG_CONFIG_HOME`，本仓库不强制。
 
@@ -54,7 +62,8 @@ gsettings set "org.mate.panel.applet.clock:/org/mate/panel/objects/clock/prefs/"
 
 ## 窗口装饰（Marco）
 
-- EasySur v1.2.0 带 `metacity-1/metacity-theme-1.xml` 与 `metacity-theme-3.xml`（Marco 读 Metacity 主题）；
+- EasySur v1.2.1 带 `metacity-1/metacity-theme-1.xml` 与 `metacity-theme-3.xml`（Marco 读 Metacity 主题）；
+- v1.2.1 修复了 `metacity-theme-3.xml` 的标题栏渐变高度（`title_height` → `height`，Marco 1.26 优先加载 theme-3）；
 - 左三键：`button-layout='close,minimize,maximize:'`；
 - 标题栏字体 `Inter Bold 10`；合成器 `compositing-manager true`。
 

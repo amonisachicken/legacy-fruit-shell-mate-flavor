@@ -32,7 +32,7 @@ seed() { # host-file container-dest
 }
 # EasySur / WhiteSur are looked up in /var/cache/legacy-fruit-shell
 podman exec "$NAME" mkdir -p /var/cache/legacy-fruit-shell /home/pantheon/.cache/legacy-fruit-shell
-seed "${EASYSUR_TAR:-}" "/var/cache/legacy-fruit-shell/EasySur-v1.2.0-themes.tar.xz"
+seed "${EASYSUR_TAR:-}" "/var/cache/legacy-fruit-shell/EasySur-v1.2.1-themes.tar.xz"
 seed "${WHITESUR_TAR:-}" "/var/cache/legacy-fruit-shell/WhiteSur-icon-theme-2026-09-10.tar.gz"
 seed "${PODIUM_TAR:-}" "/home/pantheon/.cache/legacy-fruit-shell/podium-x11-x86_64-linux.tar.gz"
 podman exec "$NAME" bash -c 'chown -R pantheon:pantheon /home/pantheon/.cache 2>/dev/null || true; chmod 644 /var/cache/legacy-fruit-shell/* 2>/dev/null || true'

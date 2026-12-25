@@ -29,7 +29,7 @@ cd container
 
 ```bash
 # 离线/加速测试：用本机已有缓存，避免在容器里慢速下载
-EASYSUR_TAR=/path/EasySur-v1.2.0-themes.tar.xz \
+EASYSUR_TAR=/path/EasySur-v1.2.1-themes.tar.xz \
 WHITESUR_TAR=/path/WhiteSur-icon-theme-2026-09-10.tar.gz \
 PODIUM_TAR=/path/podium-x11-x86_64-linux.tar.gz \
 ./up.sh
@@ -37,7 +37,7 @@ PODIUM_TAR=/path/podium-x11-x86_64-linux.tar.gz \
 
 缓存目标路径：
 
-- `/var/cache/legacy-fruit-shell/EasySur-v1.2.0-themes.tar.xz`
+- `/var/cache/legacy-fruit-shell/EasySur-v1.2.1-themes.tar.xz`
 - `/var/cache/legacy-fruit-shell/WhiteSur-icon-theme-2026-09-10.tar.gz`
 - `/home/pantheon/.cache/legacy-fruit-shell/podium-x11-x86_64-linux.tar.gz`
 

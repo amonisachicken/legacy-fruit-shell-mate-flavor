@@ -11,7 +11,7 @@
 └── Caja / MATE 控制中心图标覆盖（WhiteSur 衍生，GPL-3.0）
 
 安装时获取（自由许可）
-├── EasySur v1.2.0（GTK + Metacity）MIT
+├── EasySur v1.2.1（GTK + Metacity）MIT
 ├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
 ├── Podium X11 v0.1.2              Apache-2.0（可选，仅 x86_64）
 └── MATE / Plank / fcitx5          GPL/LGPL（apt）
@@ -36,7 +36,7 @@
 
 | 组件 | URL | 版本 | 许可 | SHA256 |
 |---|---|---|---|---|
-| EasySur | `https://github.com/amonisachicken/easysur-gtk-theme/releases/download/v1.2.0/EasySur-v1.2.0-themes.tar.xz` | v1.2.0 | MIT | `506ec6cd436402a1587a4b2dcc657a04034d90d6b3c27d6bbdb88c5cb712bd2b` |
+| EasySur | `https://github.com/amonisachicken/easysur-gtk-theme/releases/download/v1.2.1/EasySur-v1.2.1-themes.tar.xz` | v1.2.1 | MIT | `98e1acb50d3a29809ef7735e3b5f9c588742f0db0b9a8b31a50105700d86e5f2` |
 | WhiteSur 图标 | `https://codeload.github.com/vinceliuice/WhiteSur-icon-theme/tar.gz/refs/tags/2026-09-10` | 2026-09-10 | GPL-3.0 | `406c9cd59705583f1754b0eaca96cc48bafda042b88ef143f16d8ae1820ecd95` |
 | Podium X11 | `https://github.com/amonisachicken/podium-x11/releases/download/v0.1.2/podium-x11-x86_64-linux.tar.gz` | v0.1.2 | Apache-2.0 | `db72faf81e2d9ac3ef51dd5719d763350f75ca00feaa683ecc8ede78e2fe3d03` |
 

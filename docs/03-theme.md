@@ -6,7 +6,7 @@
 |---|---|
 | `/usr/share/themes/EasySur-Light` | GTK 2/3/4、Metacity 1/3、Cinnamon、GNOME Shell、xfwm4、Plank |
 | `/usr/share/themes/EasySur-Dark` | 同上深色 |
-| 上游 | https://github.com/amonisachicken/easysur-gtk-theme ，v1.2.0（MIT） |
+| 上游 | https://github.com/amonisachicken/easysur-gtk-theme ，v1.2.1（MIT） |
 
 - GTK 主题：`org.mate.interface gtk-theme`
 - 窗口管理器主题：`org.mate.Marco.general theme`

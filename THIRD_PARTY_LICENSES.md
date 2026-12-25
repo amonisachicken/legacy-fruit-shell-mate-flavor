@@ -5,7 +5,7 @@
 
 | 组件 | 许可 | 获取方式 | 备注 |
 |---|---|---|---|
-| EasySur GTK + Metacity | MIT | GitHub release v1.2.0 | GTK / Marco(metacity) 主题 |
+| EasySur GTK + Metacity | MIT | GitHub release v1.2.1 | GTK / Marco(metacity) 主题 |
 | WhiteSur-icon-theme | GPL-3.0 | GitHub tag `2026-09-10` | 图标主题 |
 | `fruit-caja` / `org.mate.control-center` 图标 | GPL-3.0 | 本项目衍生自 WhiteSur | 完整 GPL 文本见 `LICENSES/GPL-3.0.txt` |
 | Podium X11 | Apache-2.0 | GitHub release（可选） | 仅 x86_64，用户安装 |
