@@ -105,7 +105,15 @@ Chromium 156 在 Debian 13 上，如果 `appmenu-gtk-module` 同时从
 - `/usr/local/share/applications/chromium.desktop`：桌面菜单/Plank/Podium 通过 wrapper 启动，
   `Exec=/usr/local/bin/chromium %U`；
 - 安装器先装 wrapper 再启动 Dock/Podium；如果已安装 Chromium，Dock 的 Chromium 固定项也指向
-  wrapper 桌面文件（不会使用 `/usr/share/applications/chromium.desktop` 的 `/usr/bin/chromium`）。
+  wrapper 桌面文件（不会使用 `/usr/share/applications/chromium.desktop` 的 `/usr/bin/chromium`）；
+- 默认关闭“使用系统标题栏和边框”：安装器把
+  `/etc/chromium/master_preferences` 的 `browser.custom_chrome_frame` 合并为 `true`；
+- 默认外观使用 GTK：同一份 master preferences 写入
+  `extensions.theme.system_theme = 1`（0=Classic，1=GTK，2=Qt），
+  对应设置页“外观 → 主题 → 使用 GTK”。
+- 两份默认值来自 `configs/chromium/master-preferences.json`。Chromium 只在首次创建
+  profile 时应用 master preferences，已有 profile 不会被自动改写；开发机现有 profile
+  已经是 `custom_chrome_frame=true` 且 `system_theme=1`。
 
 这样普通 GTK 应用仍从 `settings.ini` 加载全局菜单模块，Chromium 只走 `GTK_MODULES`，
 两者不会重复加载。验证：

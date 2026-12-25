@@ -28,3 +28,46 @@ if [ "$DRY_RUN" -eq 0 ]; then
   fi
   ok "Chromium wrapper 已安装（/usr/local/bin/chromium）"
 fi
+
+# Chromium 新 profile 默认：关闭“使用系统标题栏和边框”，并使用 GTK 外观。
+#   browser.custom_chrome_frame = true
+#   extensions.theme.system_theme = 1  (0=Classic, 1=GTK, 2=Qt)
+# master_preferences 只在首次创建 profile 时生效；已有 profile 不自动改。
+MASTER_PREFS=/etc/chromium/master_preferences
+PREF_FRAGMENT="$CONFIG/chromium/master-preferences.json"
+if [ -f "$MASTER_PREFS" ] && [ -f "$PREF_FRAGMENT" ]; then
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "    [dry-run] 合并 $PREF_FRAGMENT 到 $MASTER_PREFS（custom_chrome_frame=true / system_theme=1）"
+  else
+    need_cmd python3
+    python3 - "$MASTER_PREFS" "$PREF_FRAGMENT" <<'PY'
+import json
+import os
+import sys
+
+master_path, fragment_path = sys.argv[1], sys.argv[2]
+with open(master_path, encoding="utf-8") as f:
+    master = json.load(f)
+with open(fragment_path, encoding="utf-8") as f:
+    fragment = json.load(f)
+
+def merge(dst, src):
+    for key, value in src.items():
+        if isinstance(value, dict) and isinstance(dst.get(key), dict):
+            merge(dst[key], value)
+        else:
+            dst[key] = value
+
+merge(master, fragment)
+tmp = master_path + ".fruit-tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(master, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+os.chmod(tmp, 0o644)
+os.replace(tmp, master_path)
+PY
+    ok "Chromium 默认偏好：关闭“使用系统标题栏和边框”、外观使用 GTK（新 profile）"
+  fi
+else
+  warn "未找到 /etc/chromium/master_preferences 或偏好片段，跳过 Chromium 标题栏默认值"
+fi

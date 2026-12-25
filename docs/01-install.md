@@ -45,7 +45,7 @@ curl -fsSL https://.../install.sh | sh -s -- --dry-run
 3. `install-themes.sh`（sudo）：下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）与 WhiteSur 图标（GPL-3.0），安装到 `/usr/share/themes`、`/usr/share/icons`，并给 EasySur 主题追加 MATE 面板前景色 CSS（Light 黑字 / Dark 白字）；
 4. `install-wallpapers.sh`（sudo）：安装 6 张自由壁纸到 `/usr/share/backgrounds/legacy-fruit-shell`（**不设默认**）；
 5. `install-panel-applet.sh`：编译主题切换小程序（C）+ 安装 `.mate-panel-applet`、D-Bus service、面板布局 `fruit.layout`、电源菜单 `fruit-power.desktop`；
-6. `install-chromium-wrapper.sh`（sudo，若已安装 Chromium）：安装 `/usr/local/bin/chromium` wrapper 与 Chromium `.desktop` 覆盖，避免 `appmenu-gtk-module` 重复加载导致段错误；
+6. `install-chromium-wrapper.sh`（sudo，若已安装 Chromium）：安装 `/usr/local/bin/chromium` wrapper 与 Chromium `.desktop` 覆盖，避免 `appmenu-gtk-module` 重复加载导致段错误；并在 `/etc/chromium/master_preferences` 设置新 profile 默认关闭“使用系统标题栏和边框”、外观使用 GTK；
 7. `install-dock.sh`（用户级）：从官方 release 安装 Plank Reloaded（官方 `.deb`）、Fruit Plank 主题、Caja/设置中心图标覆盖、回收站启动器、可选 Podium X11；若已安装 Chromium，Dock 固定项指向 wrapper 桌面文件；
 8. `install-fcitx5.sh`：fcitx5 配置、环境变量、自启动；
 9. `apply-mate.sh`：通过 gsettings/dconf 写入 GTK、Marco、面板、快捷键、触摸板水平滚动等设置。

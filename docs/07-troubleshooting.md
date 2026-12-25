@@ -15,6 +15,7 @@
 | Podium 触摸板横向不翻页 | 确认 `org.mate.peripherals-touchpad horizontal-two-finger-scrolling` 和 `horizontal-edge-scrolling` 为 `true`；重新运行 `./scripts/apply-mate.sh` |
 | 顶部面板仍是白字/深底 | 确认已运行新版 `install-themes.sh`（主题 CSS 有 `legacy-fruit-shell MATE panel foreground` 覆盖块），且 gtk-theme 为 EasySur-* |
 | 输入法/托盘图标过大 | 确认已运行新版 `install-themes.sh`（主题 CSS 含 `-NaTrayApplet-icon-size: 16px`），然后重启面板或注销重登 |
+| Chromium 新 profile 顶部仍有系统标题栏 / 外观不是 GTK | 确认 `/etc/chromium/master_preferences` 的 `browser.custom_chrome_frame` 为 `true`、`extensions.theme.system_theme` 为 `1`，并用全新 profile 首次启动（不要加 `--no-first-run`）；已有 profile 到“外观”里手动关闭“使用系统标题栏和边框”、主题选“使用 GTK” |
 | Chromium 从 Dock 启动仍闪退 | 检查 `~/.config/plank/dock1/launchers/chromium.dockitem` 的 `Launcher` 应指向 `/usr/local/share/applications/chromium.desktop`；旧的 `/usr/share/applications/chromium.desktop` 会走 `/usr/bin/chromium`。重新运行 `./scripts/install-dock.sh` |
 | 中文显示为方块 | 装 `fonts-noto-cjk` 后注销重登 |
 | 输入法不出候选 | 确认 `/etc/environment` 和 `org.mate.interface gtk-im-module` 都是 fcitx；注销重登 |
