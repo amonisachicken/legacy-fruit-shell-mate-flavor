@@ -12,7 +12,7 @@
 - 窗口管理器主题：`org.mate.Marco.general theme`
 - 两个键要用同一个名字（EasySur-Light / EasySur-Dark）；
 - 标题栏是 EasySur 的纵向灰色渐变 + 左侧红黄绿按钮；Marco 读 metacity-1 目录。
-- 浅色主题的 MATE 面板默认仍是白字；`install-themes.sh` 会在两个 EasySur 主题的 `gtk-3.0/gtk.css` 追加只作用于 MATE 面板的覆盖块：Light 用 `#363636`，Dark 用 `#ffffff`，随 gtk-theme 切换自动生效。
+- 浅色主题的 MATE 面板默认仍是白字；`install-themes.sh` 会在两个 EasySur 主题的 `gtk-3.0/gtk.css` 追加只作用于 MATE 面板的覆盖块：Light 用 `#363636`，Dark 用 `#ffffff`，随 gtk-theme 切换自动生效；同时用 `na-tray-applet { -NaTrayApplet-icon-size: 16px; }` 固定通知区图标尺寸，避免 fcitx5 输入法图标过大。
 - `apply-mate.sh` 按主题设置顶部面板背景色：Light `rgba(255,255,255,0.8)`，Dark `rgba(0,0,0,0.8)`。
 
 ## 图标

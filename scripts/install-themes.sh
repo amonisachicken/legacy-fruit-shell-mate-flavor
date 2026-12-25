@@ -117,6 +117,11 @@ panel-toplevel.background menubar.-vala-panel-appmenu-private > menuitem:hover,
 panel-toplevel.background menubar.-vala-panel-appmenu-private > menuitem:hover > label {
     color: $color;
 }
+/* fcitx5 的 input-keyboard-symbolic 在 28px 面板里会按 24px 渲染，比其它托盘图标大；
+   通知区固定 16px，图标尺寸与旁边托盘图标一致。 */
+na-tray-applet {
+    -NaTrayApplet-icon-size: 16px;
+}
 /* <<< legacy-fruit-shell MATE panel foreground <<< */
 EOF
 }

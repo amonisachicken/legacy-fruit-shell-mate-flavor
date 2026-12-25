@@ -76,7 +76,7 @@ gsettings set org.mate.peripherals-touchpad horizontal-edge-scrolling true
   ```
   原因：app 标题是纯 Latin（Inter），中文菜单项会回退到 Noto Sans CJK，两者字体基线相差 1 px；
   让整个 appmenu menubar 统一首选 Noto Sans CJK 后，中英文界面的标题与菜单项基线一致。
-- 通知区：`org.mate.panel enable-sni-support true` 之后，fcitx5 等 StatusNotifierItem 才会出现在时钟左侧（X11 下 MATE 1.27 的通知区会带一个小的折叠/菜单按钮）；
+- 通知区：`org.mate.panel enable-sni-support true` 之后，fcitx5 等 StatusNotifierItem 才会出现在时钟左侧（X11 下 MATE 1.27 的通知区会带一个小的折叠/菜单按钮）；通知区图标通过 `-NaTrayApplet-icon-size: 16px` 固定为 16px（见 `install-themes.sh` 的主题 CSS 补丁），避免 fcitx5 的 `input-keyboard-symbolic` 在 28px 面板里以 24px 渲染；
 - Chromium 对 `GTK_MODULES` / `settings.ini` 的模块加载有段错误历史：可给 Chromium 写包装脚本，设置 `GTK_MODULES` 和私有 `XDG_CONFIG_HOME`，本仓库不强制。
 
 验证：打开 `pluma` 这类 GTK3 应用，菜单栏应显示在顶部面板；若仍在窗口内：
