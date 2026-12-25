@@ -27,7 +27,7 @@ PKGS=(
   mate-applet-appmenu mate-utils mate-screensaver
   mate-terminal mate-power-manager mate-notification-daemon
   mate-system-monitor featherpad pluma
-  plank appmenu-gtk3-module appmenu-registrar
+  appmenu-gtk3-module appmenu-registrar
 
   # For compiling the panel applet
   python3 python3-gi gir1.2-gtk-3.0
@@ -37,7 +37,7 @@ OPTIONAL=(
   fonts-cascadia-code
   fonts-noto-color-emoji
   fcitx5-frontend-qt5 fcitx5-frontend-qt6
-  # Podium X11 is installed separately by install-dock.sh
+  # Podium X11 and Plank Reloaded are installed separately by install-dock.sh
 )
 
 log "apt-get update"

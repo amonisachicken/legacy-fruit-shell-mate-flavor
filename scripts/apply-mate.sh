@@ -30,10 +30,14 @@ if [ "$MODE" = dark ]; then
   THEME=EasySur-Dark
   ICONS=WhiteSur-dark
   PLANK_THEME="Fruit-Dark"
+  PANEL_BG='rgba(0,0,0,0.8)'
+  APPLE_ICON=/usr/share/icons/hicolor/scalable/apps/fruit-start-dark.svg
 else
   THEME=EasySur-Light
   ICONS=WhiteSur-light
   PLANK_THEME="Fruit-Light"
+  PANEL_BG='rgba(255,255,255,0.8)'
+  APPLE_ICON=/usr/share/icons/hicolor/scalable/apps/fruit-start.svg
 fi
 
 mkdir -p "$HOME/.cache"
@@ -66,6 +70,13 @@ gset_str org.mate.interface gtk-decoration-layout 'close,minimize,maximize:'
 gset org.mate.interface gtk-shell-shows-app-menu true
 gset org.mate.interface gtk-shell-shows-menubar true
 gset_str org.mate.interface gtk-im-module 'fcitx'
+
+# 触摸板水平滚动：Podium 用横向滚动切换启动台页面；MATE 默认关闭
+# 两指/边缘水平滚动。
+if gsettings list-keys org.mate.peripherals-touchpad >/dev/null 2>&1; then
+  gset org.mate.peripherals-touchpad horizontal-two-finger-scrolling true
+  gset org.mate.peripherals-touchpad horizontal-edge-scrolling true
+fi
 
 # GTK3 全局菜单模块：写 ~/.config/gtk-3.0/settings.ini（合并已有值），
 # 避免依赖登录时注入 GTK_MODULES；XSettings 不发布 Gtk/Modules，不会被覆盖。
@@ -183,14 +194,20 @@ if gsettings list-keys org.mate.panel >/dev/null 2>&1; then
   else
     ok "快速切换：不重建面板"
   fi
-  # 顶部面板背景：80% 不透明。MATE 面板只在背景类型为 color/image 时使用
-  # 背景色；当前的 opacity 实现把百分比写进 color 的 alpha（opacity 键是
-  # schema 遗留字段，一并写成 80% 以保持一致）。
+  # 顶部面板背景：浅色模式浅底黑字、深色模式深底白字，80% 不透明。
+  # MATE 面板只在背景类型为 color/image 时使用背景色；当前的 opacity 实现
+  # 把百分比写进 color 的 alpha（opacity 键是 schema 遗留字段，一并写成 80%）。
   BG_SCHEMA='org.mate.panel.toplevel.background:/org/mate/panel/toplevels/top/background/'
   if gsettings list-keys "$BG_SCHEMA" >/dev/null 2>&1; then
-    gset "$BG_SCHEMA" color "'rgba(0,0,0,0.8)'"
+    gset "$BG_SCHEMA" color "'$PANEL_BG'"
     gset "$BG_SCHEMA" opacity 52428
     gset "$BG_SCHEMA" type "'color'"
+  fi
+  # Apple 菜单图标随主题切换：浅色深色 / 深色白色。对象在面板运行时存在；
+  # custom-icon 是普通对象属性，面板会即时重载。
+  APPLE_OBJ='org.mate.panel.object:/org/mate/panel/objects/apple-menu/'
+  if gsettings list-keys "$APPLE_OBJ" >/dev/null 2>&1; then
+    gset_str "$APPLE_OBJ" custom-icon "$APPLE_ICON"
   fi
 fi
 

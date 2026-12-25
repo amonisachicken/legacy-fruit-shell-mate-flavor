@@ -12,6 +12,8 @@
 - 窗口管理器主题：`org.mate.Marco.general theme`
 - 两个键要用同一个名字（EasySur-Light / EasySur-Dark）；
 - 标题栏是 EasySur 的纵向灰色渐变 + 左侧红黄绿按钮；Marco 读 metacity-1 目录。
+- 浅色主题的 MATE 面板默认仍是白字；`install-themes.sh` 会在两个 EasySur 主题的 `gtk-3.0/gtk.css` 追加只作用于 MATE 面板的覆盖块：Light 用 `#363636`，Dark 用 `#ffffff`，随 gtk-theme 切换自动生效。
+- `apply-mate.sh` 按主题设置顶部面板背景色：Light `rgba(255,255,255,0.8)`，Dark `rgba(0,0,0,0.8)`。
 
 ## 图标
 
@@ -19,7 +21,7 @@
 - 本项目在用户目录覆盖：
   - `caja.desktop` → 图标 `fruit-caja`（WhiteSur 衍生，GPL-3.0）
   - `mate-control-center.desktop` → 图标 `org.mate.control-center`（替换滑杆为齿轮）
-  - `fruit-start.svg`：白色 Apple 菜单图标（`configs/icons/fruit-start.svg`，衍生自 WhiteSur `start-here`，GPL-3.0），供面板菜单使用
+  - `fruit-start.svg` / `fruit-start-dark.svg`：浅色模式的深色 Apple 图标 / 深色模式的白色 Apple 图标（均衍生自 WhiteSur `start-here`，GPL-3.0），由 `apply-mate.sh` 按主题切换
 - 图标缓存：`gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor`
 
 ## 字体

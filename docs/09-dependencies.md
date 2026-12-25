@@ -8,13 +8,14 @@
 ├── 主题切换面板小程序（C）
 ├── Fruit Plank 主题（原创）
 ├── 可选壁纸资产（不设默认、不随主题切换）
-└── Caja / MATE 控制中心图标覆盖（WhiteSur 衍生，GPL-3.0）
+└── Caja / MATE 控制中心 / Apple 菜单图标（WhiteSur 衍生，GPL-3.0）
 
 安装时获取（自由许可）
 ├── EasySur v1.2.1（GTK + Metacity）MIT
 ├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
 ├── Podium X11 v0.1.3              Apache-2.0（可选，仅 x86_64）
-└── MATE / Plank / fcitx5          GPL/LGPL（apt）
+├── Plank Reloaded 0.11.179        GPL-3.0（官方 .deb）
+└── MATE / fcitx5                  GPL/LGPL（apt）
 ```
 
 ## apt 包（install-apps.sh）
@@ -27,7 +28,7 @@
 `mate-desktop-environment-core`、`mate-panel`、`marco`、`caja`、`mate-control-center`、
 `mate-applet-appmenu`、`mate-utils`、`mate-screensaver`、`mate-terminal`、
 `mate-power-manager`、`mate-notification-daemon`、`mate-system-monitor`、
-`featherpad`、`pluma`、`plank`、`appmenu-gtk3-module`、`appmenu-registrar`、
+`featherpad`、`pluma`、`appmenu-gtk3-module`、`appmenu-registrar`、
 `python3`、`python3-gi`、`gir1.2-gtk-3.0`。
 
 可选：`fonts-cascadia-code`、`fonts-noto-color-emoji`、`fcitx5-frontend-qt5`、`fcitx5-frontend-qt6`。
@@ -39,9 +40,10 @@
 | EasySur | `https://github.com/amonisachicken/easysur-gtk-theme/releases/download/v1.2.1/EasySur-v1.2.1-themes.tar.xz` | v1.2.1 | MIT | `98e1acb50d3a29809ef7735e3b5f9c588742f0db0b9a8b31a50105700d86e5f2` |
 | WhiteSur 图标 | `https://codeload.github.com/vinceliuice/WhiteSur-icon-theme/tar.gz/refs/tags/2026-09-10` | 2026-09-10 | GPL-3.0 | `406c9cd59705583f1754b0eaca96cc48bafda042b88ef143f16d8ae1820ecd95` |
 | Podium X11 | `https://github.com/amonisachicken/podium-x11/releases/download/v0.1.3/podium-x11-x86_64-linux.tar.gz` | v0.1.3 | Apache-2.0 | `cfca05906dbb728862bbb88200f2c3d37cf90d478b6af668e7940fd1e922413f` |
+| Plank Reloaded | `https://github.com/zquestz/plank-reloaded/releases/download/0.11.179/plank-reloaded-debian_0.11.179-1_amd64.deb` | 0.11.179 | GPL-3.0 | `6437ab65531292e0c266f09c868a04852af6c5156f3e4428f47ea62a5f6e577e`（Debian）/ `3285be2358053d0d7d7dcca5ca005588ad1dea6ea1cfb6b0b28bcb934a10fc8c`（Ubuntu） |
 
 缓存目录：`/var/cache/legacy-fruit-shell`（可用 `LEGACY_FRUIT_CACHE` 覆盖）、
-Podium 在 `~/.cache/legacy-fruit-shell/`。
+Podium 在 `~/.cache/legacy-fruit-shell/`；Plank Reloaded 的 `.deb` 在 `~/.cache/legacy-fruit-shell/plank-reloaded/`。
 
 ## 明确排除
 
@@ -49,7 +51,7 @@ Podium 在 `~/.cache/legacy-fruit-shell/`。
 - Microsoft Windows 字体（只在授权设备上使用），本项目用 Inter / Noto Sans CJK；
 - SF Pro（不可再分发）；
 - `x64Bits/plank-themes`（上游无许可证）；
-- 预编译第三方二进制（Podium 运行时从官方 release 下载）。
+- 预编译第三方二进制（Podium 与 Plank Reloaded 运行时从各自官方 release 下载并校验 SHA256）。
 
 ## 许可文件
 

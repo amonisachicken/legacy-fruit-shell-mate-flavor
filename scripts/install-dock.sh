@@ -66,9 +66,14 @@ install_podium() {
 install_podium
 
 # ────────────────────────────────────────────────────────────────
-log "确认 Plank"
+log "确认 Plank Reloaded"
+if [ "$DRY_RUN" -eq 1 ]; then
+  bash "$(dirname "$0")/install-plank-reloaded.sh" --dry-run
+else
+  bash "$(dirname "$0")/install-plank-reloaded.sh"
+fi
 if ! command -v plank >/dev/null 2>&1; then
-  warn "未找到 plank；请先运行 install-apps.sh（apt 包 plank），Dock 跳过"
+  warn "未找到 plank；Plank Reloaded 安装失败，Dock 跳过"
 else
   log "安装 Fruit Plank 主题"
   for t in Fruit-Light Fruit-Dark; do

@@ -51,6 +51,83 @@ else
   tar -xJf "$EASY_ARCHIVE" -C "$THEME_DEST"
 fi
 
+# EasySur 的浅色主题默认也给面板用白字（为深色桌面设计）。本 MATE 移植在浅色
+# 模式下使用浅底，需要把 MATE 面板/全局菜单的字和图标改成深色；深色模式保持
+# 白字。覆盖只作用于 MATE 面板选择器，写进主题 CSS 后随 gtk-theme 切换自动
+# 生效，不需要重启面板。
+patch_panel_foreground() { # css color
+  local css="$1" color="$2"
+  [ -f "$css" ] || die "缺少 $css"
+  cat >> "$css" <<EOF
+
+/* >>> legacy-fruit-shell MATE panel foreground >>> */
+.mate-panel-menu-bar menubar,
+.mate-panel-menu-bar #PanelApplet label,
+.mate-panel-menu-bar #PanelApplet image,
+.mate-panel-menu-bar button,
+.mate-panel-menu-bar #PanelApplet > button.toggle,
+.mate-panel-menu-bar #tasklist-button,
+.mate-panel-menu-bar button label,
+.mate-panel-menu-bar button image,
+.mate-panel-menu-bar #PanelApplet > button.toggle label,
+.mate-panel-menu-bar #PanelApplet > button.toggle image,
+.mate-panel-menu-bar #tasklist-button label,
+.mate-panel-menu-bar #tasklist-button image,
+panel-toplevel.background menubar,
+panel-toplevel.background #PanelApplet label,
+panel-toplevel.background #PanelApplet image,
+panel-toplevel.background button,
+panel-toplevel.background #PanelApplet > button.toggle,
+panel-toplevel.background #tasklist-button,
+panel-toplevel.background button label,
+panel-toplevel.background button image,
+panel-toplevel.background #PanelApplet > button.toggle label,
+panel-toplevel.background #PanelApplet > button.toggle image,
+panel-toplevel.background #tasklist-button label,
+panel-toplevel.background #tasklist-button image,
+.mate-panel-menu-bar menubar > menuitem,
+panel-toplevel.background menubar > menuitem,
+.mate-panel-menu-bar menubar.-vala-panel-appmenu-private > menuitem,
+panel-toplevel.background menubar.-vala-panel-appmenu-private > menuitem,
+.mate-panel-menu-bar menubar.-vala-panel-appmenu-private > menuitem > label,
+panel-toplevel.background menubar.-vala-panel-appmenu-private > menuitem > label {
+    color: $color;
+}
+.mate-panel-menu-bar button:hover,
+.mate-panel-menu-bar #PanelApplet > button.toggle:hover,
+.mate-panel-menu-bar #tasklist-button:hover,
+.mate-panel-menu-bar button:hover label,
+.mate-panel-menu-bar button:hover image,
+.mate-panel-menu-bar #PanelApplet > button.toggle:hover label,
+.mate-panel-menu-bar #PanelApplet > button.toggle:hover image,
+.mate-panel-menu-bar #tasklist-button:hover label,
+.mate-panel-menu-bar #tasklist-button:hover image,
+panel-toplevel.background button:hover,
+panel-toplevel.background #PanelApplet > button.toggle:hover,
+panel-toplevel.background #tasklist-button:hover,
+panel-toplevel.background button:hover label,
+panel-toplevel.background button:hover image,
+panel-toplevel.background #PanelApplet > button.toggle:hover label,
+panel-toplevel.background #PanelApplet > button.toggle:hover image,
+panel-toplevel.background #tasklist-button:hover label,
+panel-toplevel.background #tasklist-button:hover image,
+.mate-panel-menu-bar menubar.-vala-panel-appmenu-private > menuitem:hover,
+.mate-panel-menu-bar menubar.-vala-panel-appmenu-private > menuitem:hover > label,
+panel-toplevel.background menubar.-vala-panel-appmenu-private > menuitem:hover,
+panel-toplevel.background menubar.-vala-panel-appmenu-private > menuitem:hover > label {
+    color: $color;
+}
+/* <<< legacy-fruit-shell MATE panel foreground <<< */
+EOF
+}
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "    [dry-run] 在 EasySur-Light / EasySur-Dark 的 gtk.css 追加 MATE 面板前景色"
+else
+  patch_panel_foreground "$THEME_DEST/EasySur-Light/gtk-3.0/gtk.css" '#363636'
+  patch_panel_foreground "$THEME_DEST/EasySur-Dark/gtk-3.0/gtk.css" '#ffffff'
+  ok "MATE 面板前景色已写入主题 CSS（Light 黑字 / Dark 白字）"
+fi
+
 log "WhiteSur 图标 → $ICON_DEST"
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "    [dry-run] WhiteSur install.sh -d $ICON_DEST"
@@ -64,13 +141,15 @@ else
 fi
 
 # ─── 面板苹果菜单图标（固定路径，供 fruit.layout 的 custom-icon 使用）─
-log "安装面板苹果菜单图标"
+log "安装面板苹果菜单图标（浅色/深色两套）"
 if [ "$DRY_RUN" -eq 0 ]; then
   install -d "$ICON_DEST/hicolor/scalable/apps"
-  rm -f "$ICON_DEST/hicolor/scalable/apps/fruit-start.svg"
-  install -m644 "$CONFIG/icons/fruit-start.svg" \
-    "$ICON_DEST/hicolor/scalable/apps/fruit-start.svg"
-  ok "面板菜单图标：$CONFIG/icons/fruit-start.svg"
+  for icon in fruit-start.svg fruit-start-dark.svg; do
+    rm -f "$ICON_DEST/hicolor/scalable/apps/$icon"
+    install -m644 "$CONFIG/icons/$icon" \
+      "$ICON_DEST/hicolor/scalable/apps/$icon"
+  done
+  ok "面板菜单图标：fruit-start.svg（浅色）/ fruit-start-dark.svg（深色）"
 fi
 
 # ─── MATE 控制中心图标（齿轮）────────────────────────────────────

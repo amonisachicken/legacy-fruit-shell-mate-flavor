@@ -7,9 +7,9 @@
 |---|---|---|---|
 | EasySur GTK + Metacity | MIT | GitHub release v1.2.1 | GTK / Marco(metacity) 主题 |
 | WhiteSur-icon-theme | GPL-3.0 | GitHub tag `2026-09-10` | 图标主题 |
-| `fruit-caja` / `org.mate.control-center` 图标 | GPL-3.0 | 本项目衍生自 WhiteSur | 完整 GPL 文本见 `LICENSES/GPL-3.0.txt` |
+| `fruit-caja` / `org.mate.control-center` / `fruit-start*` 图标 | GPL-3.0 | 本项目衍生自 WhiteSur | 完整 GPL 文本见 `LICENSES/GPL-3.0.txt` |
 | Podium X11 | Apache-2.0 | GitHub release（可选） | 仅 x86_64，用户安装 |
-| Plank | GPL-3.0 | apt | Dock，不编译 |
+| Plank Reloaded | GPL-3.0 | GitHub release 0.11.179 | Dock，官方预编译 `.deb`，不编译 |
 | MATE 桌面 / mate-applet-appmenu / appmenu-gtk3-module / appmenu-registrar | GPL/LGPL | apt | 桌面、全局菜单 |
 | fcitx5 | GPL/LGPL | apt | 输入法 |
 | Inter | SIL OFL 1.1 | apt | UI 字体 |
@@ -22,12 +22,12 @@
 - **Microsoft Windows 字体**（微软雅黑等）：只允许在授权设备上使用，不再分发；
 - **SF Pro**：不可再分发；本项目用 Inter 近似；
 - **`x64Bits/plank-themes`**：上游仓库没有许可证，不能随发行版分发；本项目使用自己编写的 `Fruit-Light` / `Fruit-Dark`；
-- 本项目不内置第三方二进制；Podium 由安装器从官方 release 下载并校验 SHA256。
+- 本项目不内置第三方二进制；Podium 与 Plank Reloaded 由安装器从各自官方 release 下载并校验 SHA256。
 
 ## 上游链接
 
 - EasySur: https://github.com/amonisachicken/easysur-gtk-theme (MIT)
 - WhiteSur: https://github.com/vinceliuice/WhiteSur-icon-theme (GPL-3.0)
 - Podium: https://github.com/amonisachicken/podium-x11 (Apache-2.0)
-- Plank 上游: https://launchpad.net/plank (GPL-3.0)
+- Plank Reloaded: https://github.com/zquestz/plank-reloaded (GPL-3.0)
 - mate-applet-appmenu / vala-panel-appmenu: https://github.com/rilian-la-te/vala-panel-appmenu (GPL/LGPL)

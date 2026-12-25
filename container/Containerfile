@@ -30,7 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         mate-desktop-environment-core mate-panel mate-applets mate-utils \
         mate-applet-appmenu mate-applet-brisk-menu mate-screensaver \
         marco caja caja-common mate-terminal \
-        plank appmenu-gtk3-module appmenu-registrar \
+        appmenu-gtk3-module appmenu-registrar \
         pluma featherpad \
         build-essential pkg-config libgtk-3-dev libmate-panel-applet-dev \
         git curl wget ca-certificates xz-utils \

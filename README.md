@@ -1,7 +1,7 @@
 # Legacy Fruit Shell — MATE 风味
 
 给 2011 年及更早的 MacBook（以及任意 MATE / Debian 系机器）用的、macOS 风格但**完全自由**的 MATE 桌面：
-EasySur 窗口主题、WhiteSur 图标、Plank Dock、AppMenu 全局菜单、主题切换面板小程序。
+EasySur 窗口主题、WhiteSur 图标、Plank Reloaded Dock、AppMenu 全局菜单、主题切换面板小程序。
 
 **不含任何 Apple 壁纸、Windows 字体、SF Pro 或没有许可证的第三方主题。**
 
@@ -23,9 +23,9 @@ curl -fsSL https://amonisachicken.github.io/legacy-fruit-shell-mate-flavor/insta
 
 1. 检查 Debian 系 + MATE；
 2. 克隆仓库到 `~/.local/share/legacy-fruit-shell-mate-flavor`；
-3. 用 apt 安装 fcitx5、MATE 组件、`mate-applet-appmenu`、`appmenu-gtk3-module`、`appmenu-registrar`、Plank、面板小程序编译依赖等；
+3. 用 apt 安装 fcitx5、MATE 组件、`mate-applet-appmenu`、`appmenu-gtk3-module`、`appmenu-registrar`、面板小程序编译依赖等；
 4. 从上游下载 EasySur v1.2.1（GTK + Metacity/Marco，MIT）和 WhiteSur 图标（GPL-3.0）；
-5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；
+5. 安装壁纸资产（仅安装，不设定默认）、Fruit Plank 主题、Caja / MATE 控制中心图标覆盖、主题切换面板小程序与面板布局；安装 Plank Reloaded 官方预编译包；
 6. 可选安装 Podium X11 启动台（Apache-2.0，仅 x86_64）；
 7. 应用桌面布局（gsettings / dconf），并启用全局菜单模块与 SNI 托盘。
 
@@ -47,9 +47,10 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 
 | 组件 | 说明 |
 |---|---|
-| 顶部面板 | 28 px；白色 Apple 图标 + 全局菜单；背景 80% 不透明；右侧顺序为通知区 → 时钟 → 主题切换 → 电源 |
-| 主题切换 | 时钟旁月亮/太阳小程序：左键切换 EasySur 浅/深色（不重建面板）；右键打开外观设置；壁纸不随主题切换 |
-| Dock | Plank（apt），Fruit-Light / Fruit-Dark 原创主题，底部居中 48 px，关闭悬停放大 |
+| 顶部面板 | 28 px；全局菜单；80% 不透明背景，浅色模式浅底黑字/深色模式深底白字；Apple 图标与文字/图标随主题换色；右侧顺序为通知区 → 时钟 → 主题切换 → 电源 |
+| 主题切换 | 时钟旁月亮/太阳小程序：左键切换 EasySur 浅/深色（不重建面板，面板文字/图标与 Apple 图标一起更新）；右键打开外观设置；壁纸不随主题切换 |
+| 触摸板 | 启用两指/边缘水平滚动，Podium 启动台可用横向滚动翻页 |
+| Dock | Plank Reloaded（官方预编译 `.deb`，不编译），Fruit-Light / Fruit-Dark 原创主题，底部居中 48 px，关闭悬停放大 |
 | 启动台 | Podium X11 v0.1.3，`Super+Space`（可选）；读取 MATE 当前壁纸 |
 | 窗口 | EasySur-Light / Dark，Marco 读 Metacity 主题，左侧红黄绿按钮 |
 | 图标 | WhiteSur / WhiteSur-light / WhiteSur-dark（GPL-3.0）|
@@ -66,7 +67,7 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 - Microsoft Windows 字体（只允许在授权设备上使用）；
 - SF Pro（不可再分发）；
 - `x64Bits/plank-themes`（上游没有许可证，本项目改用自己写的 Fruit-Light / Fruit-Dark）；
-- 任何预编译的第三方二进制（Podium 由安装器从官方 release 下载并校验 SHA256）。
+- 任何预编译的第三方二进制由安装器从各自官方 release 下载并校验 SHA256（Podium X11、Plank Reloaded）；
 
 详见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) 和 [docs/09-dependencies.md](docs/09-dependencies.md)。
 
@@ -84,7 +85,8 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 ├── EasySur v1.2.1（GTK + Metacity）MIT
 ├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
 ├── Podium X11 v0.1.3              Apache-2.0（可选，仅 x86_64）
-└── MATE / Plank / fcitx5          GPL/LGPL（apt）
+├── Plank Reloaded 0.11.179        GPL-3.0（官方 .deb）
+└── MATE / fcitx5                  GPL/LGPL（apt）
 ```
 
 ## 目录

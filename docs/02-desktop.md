@@ -6,13 +6,19 @@
 `apply-mate.sh` 写入 `org.mate.panel default-layout` 后执行 `mate-panel --reset` 重新生成面板。
 右侧顺序与 legacy-fruit-shell 一致（自左向右）：通知区、时钟、主题切换、电源。
 
-顶部面板背景为 80% 不透明的自定义颜色（`rgba(0,0,0,0.8)`，设置路径
-`org.mate.panel.toplevel.background:/org/mate/panel/toplevels/top/background/`）。
+顶部面板背景为 80% 不透明，颜色随模式变化（设置路径
+`org.mate.panel.toplevel.background:/org/mate/panel/toplevels/top/background/`）：
+
+- 浅色（EasySur-Light）：`rgba(255,255,255,0.8)`，面板文字/图标为深色，Apple 菜单用深色图标；
+- 深色（EasySur-Dark）：`rgba(0,0,0,0.8)`，面板文字/图标为白色，Apple 菜单用白色图标。
+
 注意 MATE 的 `opacity` 实际是写进背景色 alpha 的，而且只有 `type` 为 `color`/`image` 时才生效。
+面板前景色来自 `install-themes.sh` 追加到 EasySur 两个主题 `gtk-3.0/gtk.css` 的
+MATE 专用覆盖块，所以切换 gtk-theme 时会自动重载，不需要重启面板。
 
 | 位置 | 对象 | 类型 / applet iid | 说明 |
 |---|---|---|---|
-| 左 | 苹果菜单 | `menu` 对象 | 白色苹果图标（`/usr/share/icons/hicolor/scalable/apps/fruit-start.svg`，衍生自 WhiteSur 的 `start-here`，GPL-3.0）；菜单内容 `applications:/` |
+| 左 | 苹果菜单 | `menu` 对象 | 苹果图标随主题切换：浅色用深色 `fruit-start.svg`，深色用白色 `fruit-start-dark.svg`（均衍生自 WhiteSur 的 `start-here`，GPL-3.0）；菜单内容 `applications:/` |
 | 左 | 全局菜单 | `AppmenuAppletFactory::AppmenuApplet` | `mate-applet-appmenu`（vala-panel-appmenu 的 MATE 版）显示当前窗口菜单 |
 | 右 | 通知区 | `NotificationAreaAppletFactory::NotificationArea` | 系统托盘 |
 | 右 | 时钟 | `ClockAppletFactory::ClockApplet` | 单行中文格式 `周%a %m月%d日 %H:%M`（`org.mate.panel.applet.clock` 的 `format=custom`） |
@@ -21,7 +27,19 @@
 
 > 为什么用 `menu` 对象而不是 `menu-bar`：`menu-bar` 是 MATE 的经典“位置/系统”菜单，
 > 不显示自定义图标；`menu` 对象可以设置 `use-custom-icon`/`custom-icon`，才能做到 Apple 图标。
-> 图标固定为 `fruit-start.svg`，由 `install-themes.sh` 安装 `configs/icons/fruit-start.svg`（白色 Apple，适配 80% 深色面板）；不是 WhiteSur 的符号链接。
+> 图标固定安装在 `/usr/share/icons/hicolor/scalable/apps/`：`fruit-start.svg`（深色 Apple，浅色面板）和 `fruit-start-dark.svg`（白色 Apple，深色面板）；`apply-mate.sh` 按主题切换 Apple 菜单对象的 `custom-icon`。
+
+## 触摸板
+
+`apply-mate.sh` 会启用 MATE 触摸板的水平滚动：
+
+```bash
+gsettings set org.mate.peripherals-touchpad horizontal-two-finger-scrolling true
+gsettings set org.mate.peripherals-touchpad horizontal-edge-scrolling true
+```
+
+这样 Podium 启动台可以接收横向滚动事件并左右翻页。MATE 默认这两项为 `false`。
+自然滚动、轻点等沿用 MATE 默认值；可用 `mate-control-center` → 鼠标 → 触摸板调整。
 
 ## 全局菜单（AppMenu）
 
@@ -90,8 +108,4 @@ gsettings set org.mate.Marco.general button-layout 'close,minimize,maximize:'
 
 ## Dock
 
-Plank，底部居中，48 px，关闭悬停放大；Fruit-Light / Fruit-Dark 原创主题。详见 [04-dock.md](04-dock.md)。
-
-## 触摸板
-
-MATE 默认即可：自然滚动、轻点。可用 `mate-control-center` → 鼠标 → 触摸板调整。
+Plank Reloaded（官方预编译 `.deb`），底部居中，48 px，关闭悬停放大；Fruit-Light / Fruit-Dark 原创主题。详见 [04-dock.md](04-dock.md)。

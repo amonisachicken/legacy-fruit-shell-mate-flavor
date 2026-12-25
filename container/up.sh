@@ -3,7 +3,7 @@
 #
 #   ./up.sh
 # Optional local caches (to avoid slow GitHub downloads in tests):
-#   EASYSUR_TAR=...  WHITESUR_TAR=...  PODIUM_TAR=...
+#   EASYSUR_TAR=...  WHITESUR_TAR=...  PODIUM_TAR=...  PLANK_RELOADED_DEB=...
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
@@ -31,10 +31,11 @@ seed() { # host-file container-dest
     fi
 }
 # EasySur / WhiteSur are looked up in /var/cache/legacy-fruit-shell
-podman exec "$NAME" mkdir -p /var/cache/legacy-fruit-shell /home/pantheon/.cache/legacy-fruit-shell
+podman exec "$NAME" mkdir -p /var/cache/legacy-fruit-shell /home/pantheon/.cache/legacy-fruit-shell /home/pantheon/.cache/legacy-fruit-shell/plank-reloaded
 seed "${EASYSUR_TAR:-}" "/var/cache/legacy-fruit-shell/EasySur-v1.2.1-themes.tar.xz"
 seed "${WHITESUR_TAR:-}" "/var/cache/legacy-fruit-shell/WhiteSur-icon-theme-2026-09-10.tar.gz"
 seed "${PODIUM_TAR:-}" "/home/pantheon/.cache/legacy-fruit-shell/podium-x11-x86_64-linux.tar.gz"
+seed "${PLANK_RELOADED_DEB:-}" "/home/pantheon/.cache/legacy-fruit-shell/plank-reloaded/plank-reloaded-debian_0.11.179-1_amd64.deb"
 podman exec "$NAME" bash -c 'chown -R pantheon:pantheon /home/pantheon/.cache 2>/dev/null || true; chmod 644 /var/cache/legacy-fruit-shell/* 2>/dev/null || true'
 
 podman cp "$HERE/shot.py" "$NAME:/tmp/shot.py"

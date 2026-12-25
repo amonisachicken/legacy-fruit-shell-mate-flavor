@@ -45,9 +45,13 @@ for s in 128 64 48; do
 done
 ```
 
-## fruit-start.svg
+## fruit-start.svg / fruit-start-dark.svg
 
-面板 Apple 菜单固定使用 `fruit-start.svg`。它来自 WhiteSur 的
-`places/scalable/start-here.svg`，仅把 `currentColor` 从 `#363636` 改为 `#ffffff`，
-以便在 80% 深色顶部面板上有足够对比度。文件本体在 `configs/icons/fruit-start.svg`，
-由 `install-themes.sh` 安装到 `/usr/share/icons/hicolor/scalable/apps/fruit-start.svg`。
+面板 Apple 菜单有两套图标：
+
+- `fruit-start.svg`：深色 Apple（`#363636`），用于浅色面板（浅底黑字）；
+- `fruit-start-dark.svg`：白色 Apple（`#ffffff`），用于深色面板（深底白字）。
+
+两者都来自 WhiteSur 的 `places/scalable/start-here.svg`，只改 `currentColor`。
+由 `install-themes.sh` 安装到 `/usr/share/icons/hicolor/scalable/apps/`，`apply-mate.sh`
+通过面板 Apple 菜单对象的 `custom-icon` 在主题切换时切换。

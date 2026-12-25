@@ -32,6 +32,7 @@ cd container
 EASYSUR_TAR=/path/EasySur-v1.2.1-themes.tar.xz \
 WHITESUR_TAR=/path/WhiteSur-icon-theme-2026-09-10.tar.gz \
 PODIUM_TAR=/path/podium-x11-x86_64-linux.tar.gz \
+PLANK_RELOADED_DEB=/path/plank-reloaded-debian_0.11.179-1_amd64.deb \
 ./up.sh
 ```
 
@@ -40,6 +41,7 @@ PODIUM_TAR=/path/podium-x11-x86_64-linux.tar.gz \
 - `/var/cache/legacy-fruit-shell/EasySur-v1.2.1-themes.tar.xz`
 - `/var/cache/legacy-fruit-shell/WhiteSur-icon-theme-2026-09-10.tar.gz`
 - `/home/pantheon/.cache/legacy-fruit-shell/podium-x11-x86_64-linux.tar.gz`
+- `/home/pantheon/.cache/legacy-fruit-shell/plank-reloaded/plank-reloaded-debian_0.11.179-1_amd64.deb`
 
 ## RDP 查看
 
