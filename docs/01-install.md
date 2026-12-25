@@ -80,7 +80,7 @@ sudo ./scripts/install-wallpapers.sh
 - `Super+Space` 呼出 Podium（如果安装了）；
 - 输入法 `Ctrl+Space` 切换，`fcitx5-remote -n` 应为 `pinyin`；
 - 输入法/托盘图标依赖 `org.mate.panel enable-sni-support true`（`apply-mate.sh` 已设置），
-  X11 下通知区会显示在时钟右侧；GTK3 应用的菜单显示在顶栏（`~/.config/gtk-3.0/settings.ini`）。
+  X11 下通知区会显示在时钟左侧；GTK3 应用的菜单显示在顶栏（`~/.config/gtk-3.0/settings.ini`）。
 
 ## 卸载
 

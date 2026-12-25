@@ -44,3 +44,10 @@ for s in 128 64 48; do
   magick fruit-caja-256.png -background none -resize ${s}x${s} fruit-caja-${s}.png
 done
 ```
+
+## fruit-start.svg
+
+面板 Apple 菜单固定使用 `fruit-start.svg`。它来自 WhiteSur 的
+`places/scalable/start-here.svg`，仅把 `currentColor` 从 `#363636` 改为 `#ffffff`，
+以便在 80% 深色顶部面板上有足够对比度。文件本体在 `configs/icons/fruit-start.svg`，
+由 `install-themes.sh` 安装到 `/usr/share/icons/hicolor/scalable/apps/fruit-start.svg`。

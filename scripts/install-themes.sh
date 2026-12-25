@@ -64,22 +64,13 @@ else
 fi
 
 # ─── 面板苹果菜单图标（固定路径，供 fruit.layout 的 custom-icon 使用）─
-log "固定 start-here 图标路径"
+log "安装面板苹果菜单图标"
 if [ "$DRY_RUN" -eq 0 ]; then
-  START_ICON=""
-  for cand in \
-      "$ICON_DEST/WhiteSur-light/places/scalable/start-here.svg" \
-      "$ICON_DEST/WhiteSur/places/scalable/start-here.svg" \
-      "$ICON_DEST/WhiteSur-dark/places/scalable/start-here.svg"; do
-    [ -f "$cand" ] && { START_ICON="$cand"; break; }
-  done
-  if [ -n "$START_ICON" ]; then
-    install -d "$ICON_DEST/hicolor/scalable/apps"
-    ln -sf "$START_ICON" "$ICON_DEST/hicolor/scalable/apps/fruit-start.svg"
-    ok "面板菜单图标：$START_ICON"
-  else
-    warn "未找到 WhiteSur 的 start-here.svg；面板苹果图标会缺失"
-  fi
+  install -d "$ICON_DEST/hicolor/scalable/apps"
+  rm -f "$ICON_DEST/hicolor/scalable/apps/fruit-start.svg"
+  install -m644 "$CONFIG/icons/fruit-start.svg" \
+    "$ICON_DEST/hicolor/scalable/apps/fruit-start.svg"
+  ok "面板菜单图标：$CONFIG/icons/fruit-start.svg"
 fi
 
 # ─── MATE 控制中心图标（齿轮）────────────────────────────────────

@@ -1,6 +1,7 @@
 # Legacy Fruit Shell — MATE panel layout
 # 28 px top bar:
 #   [apple menu] [global menu] ......... [notification area] [clock] [theme toggle] [power]
+#   Right-side order follows legacy-fruit-shell: systray, clock, theme toggle, actions.
 #
 # Keys are validated by mate-panel's panel-layout parser (mate-panel 1.26/1.27):
 # toplevel: screen/monitor/expand/orientation/size/...
@@ -39,7 +40,7 @@ locked=true
 object-type=applet
 applet-iid=NotificationAreaAppletFactory::NotificationArea
 toplevel-id=top
-position=0
+position=30
 relative-to-edge=end
 locked=true
 
@@ -47,7 +48,7 @@ locked=true
 object-type=applet
 applet-iid=ClockAppletFactory::ClockApplet
 toplevel-id=top
-position=10
+position=20
 relative-to-edge=end
 locked=true
 
@@ -55,7 +56,7 @@ locked=true
 object-type=applet
 applet-iid=FruitThemeToggleAppletFactory::FruitThemeToggle
 toplevel-id=top
-position=20
+position=10
 relative-to-edge=end
 locked=true
 
@@ -64,6 +65,6 @@ object-type=launcher
 launcher-location=/usr/share/applications/fruit-power.desktop
 has-arrow=false
 toplevel-id=top
-position=30
+position=0
 relative-to-edge=end
 locked=true

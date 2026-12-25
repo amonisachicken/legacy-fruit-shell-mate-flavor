@@ -183,6 +183,15 @@ if gsettings list-keys org.mate.panel >/dev/null 2>&1; then
   else
     ok "快速切换：不重建面板"
   fi
+  # 顶部面板背景：80% 不透明。MATE 面板只在背景类型为 color/image 时使用
+  # 背景色；当前的 opacity 实现把百分比写进 color 的 alpha（opacity 键是
+  # schema 遗留字段，一并写成 80% 以保持一致）。
+  BG_SCHEMA='org.mate.panel.toplevel.background:/org/mate/panel/toplevels/top/background/'
+  if gsettings list-keys "$BG_SCHEMA" >/dev/null 2>&1; then
+    gset "$BG_SCHEMA" color "'rgba(0,0,0,0.8)'"
+    gset "$BG_SCHEMA" opacity 52428
+    gset "$BG_SCHEMA" type "'color'"
+  fi
 fi
 
 # appmenu-registrar 不会随 GTK 模块自动激活（模块只监听名字），显式拉起并自启动。

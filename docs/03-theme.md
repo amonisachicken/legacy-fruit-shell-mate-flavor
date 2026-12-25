@@ -19,7 +19,7 @@
 - 本项目在用户目录覆盖：
   - `caja.desktop` → 图标 `fruit-caja`（WhiteSur 衍生，GPL-3.0）
   - `mate-control-center.desktop` → 图标 `org.mate.control-center`（替换滑杆为齿轮）
-  - `fruit-start.svg`：WhiteSur 的苹果 `start-here` 图标的固定路径，供面板菜单使用
+  - `fruit-start.svg`：白色 Apple 菜单图标（`configs/icons/fruit-start.svg`，衍生自 WhiteSur `start-here`，GPL-3.0），供面板菜单使用
 - 图标缓存：`gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor`
 
 ## 字体

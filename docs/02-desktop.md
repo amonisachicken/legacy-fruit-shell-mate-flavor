@@ -4,10 +4,15 @@
 
 布局由 `configs/mate/fruit.layout` 声明，安装到 `/usr/share/mate-panel/layouts/fruit.layout`。
 `apply-mate.sh` 写入 `org.mate.panel default-layout` 后执行 `mate-panel --reset` 重新生成面板。
+右侧顺序与 legacy-fruit-shell 一致（自左向右）：通知区、时钟、主题切换、电源。
+
+顶部面板背景为 80% 不透明的自定义颜色（`rgba(0,0,0,0.8)`，设置路径
+`org.mate.panel.toplevel.background:/org/mate/panel/toplevels/top/background/`）。
+注意 MATE 的 `opacity` 实际是写进背景色 alpha 的，而且只有 `type` 为 `color`/`image` 时才生效。
 
 | 位置 | 对象 | 类型 / applet iid | 说明 |
 |---|---|---|---|
-| 左 | 苹果菜单 | `menu` 对象 | 用 WhiteSur 的苹果图标（`/usr/share/icons/hicolor/scalable/apps/fruit-start.svg`）；菜单内容 `applications:/` |
+| 左 | 苹果菜单 | `menu` 对象 | 白色苹果图标（`/usr/share/icons/hicolor/scalable/apps/fruit-start.svg`，衍生自 WhiteSur 的 `start-here`，GPL-3.0）；菜单内容 `applications:/` |
 | 左 | 全局菜单 | `AppmenuAppletFactory::AppmenuApplet` | `mate-applet-appmenu`（vala-panel-appmenu 的 MATE 版）显示当前窗口菜单 |
 | 右 | 通知区 | `NotificationAreaAppletFactory::NotificationArea` | 系统托盘 |
 | 右 | 时钟 | `ClockAppletFactory::ClockApplet` | 单行中文格式 `周%a %m月%d日 %H:%M`（`org.mate.panel.applet.clock` 的 `format=custom`） |
@@ -16,7 +21,7 @@
 
 > 为什么用 `menu` 对象而不是 `menu-bar`：`menu-bar` 是 MATE 的经典“位置/系统”菜单，
 > 不显示自定义图标；`menu` 对象可以设置 `use-custom-icon`/`custom-icon`，才能做到 Apple 图标。
-> 图标名用固定的 `fruit-start.svg` 符号链接，由 `install-themes.sh` 从 WhiteSur 的 `start-here` 图标解析而来。
+> 图标固定为 `fruit-start.svg`，由 `install-themes.sh` 安装 `configs/icons/fruit-start.svg`（白色 Apple，适配 80% 深色面板）；不是 WhiteSur 的符号链接。
 
 ## 全局菜单（AppMenu）
 
@@ -37,7 +42,7 @@
   ```
   原因：app 标题是纯 Latin（Inter），中文菜单项会回退到 Noto Sans CJK，两者字体基线相差 1 px；
   让整个 appmenu menubar 统一首选 Noto Sans CJK 后，中英文界面的标题与菜单项基线一致。
-- 通知区：`org.mate.panel enable-sni-support true` 之后，fcitx5 等 StatusNotifierItem 才会出现在时钟右侧（X11 下 MATE 1.27 的通知区会带一个小的折叠/菜单按钮）；
+- 通知区：`org.mate.panel enable-sni-support true` 之后，fcitx5 等 StatusNotifierItem 才会出现在时钟左侧（X11 下 MATE 1.27 的通知区会带一个小的折叠/菜单按钮）；
 - Chromium 对 `GTK_MODULES` / `settings.ini` 的模块加载有段错误历史：可给 Chromium 写包装脚本，设置 `GTK_MODULES` 和私有 `XDG_CONFIG_HOME`，本仓库不强制。
 
 验证：打开 `pluma` 这类 GTK3 应用，菜单栏应显示在顶部面板；若仍在窗口内：

@@ -22,9 +22,11 @@
 
 ## Podium（可选启动台）
 
-- 来源：https://github.com/amonisachicken/podium-x11 ，v0.1.2（Apache-2.0），仅 x86_64；
+- 来源：https://github.com/amonisachicken/podium-x11 ，v0.1.3（Apache-2.0），仅 x86_64；
 - 用户级安装到 `~/.local/bin/podium-x11`、`~/.local/share/applications/`、`~/.local/share/icons/hicolor/`；
 - 自启动：`podium-x11 service`；`Super+Space` 呼出（程序自己 XGrabKey）；
+- 壁纸：v0.1.3 起读取 MATE 的 `org.mate.background` `picture-filename`，并按
+  `XDG_CURRENT_DESKTOP` 优先当前桌面，避免在 MATE 会话中读到 GNOME 的发行版默认值；
 - 安装时从官方 release 下载并校验 SHA256；失败只警告、不影响 Dock。
 
 ## Plank 设置

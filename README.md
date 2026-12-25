@@ -47,10 +47,10 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 
 | 组件 | 说明 |
 |---|---|
-| 顶部面板 | 28 px；苹果图标（WhiteSur `start-here`）+ 窗口已聚焦时显示的应用菜单 |
+| 顶部面板 | 28 px；白色 Apple 图标 + 全局菜单；背景 80% 不透明；右侧顺序为通知区 → 时钟 → 主题切换 → 电源 |
 | 主题切换 | 时钟旁月亮/太阳小程序：左键切换 EasySur 浅/深色（不重建面板）；右键打开外观设置；壁纸不随主题切换 |
 | Dock | Plank（apt），Fruit-Light / Fruit-Dark 原创主题，底部居中 48 px，关闭悬停放大 |
-| 启动台 | Podium X11，`Super+Space`（可选）|
+| 启动台 | Podium X11 v0.1.3，`Super+Space`（可选）；读取 MATE 当前壁纸 |
 | 窗口 | EasySur-Light / Dark，Marco 读 Metacity 主题，左侧红黄绿按钮 |
 | 图标 | WhiteSur / WhiteSur-light / WhiteSur-dark（GPL-3.0）|
 | 壁纸 | 完全由 MATE 桌面设置决定；项目只附带 6 张壁纸资产（仅安装，不设默认）|
@@ -78,12 +78,12 @@ curl -fsSL https://.../install.sh | sh -s -- --no-dock --no-fcitx --no-apply
 ├── 主题切换面板小程序（C）
 ├── Fruit Plank 主题（原创）
 ├── 可选壁纸资产（不设默认，不随主题切换）
-└── Caja / MATE 控制中心图标覆盖（WhiteSur 衍生，GPL-3.0）
+└── Caja / MATE 控制中心 / Apple 菜单图标（WhiteSur 衍生，GPL-3.0）
 
 安装时获取（自由许可）
 ├── EasySur v1.2.1（GTK + Metacity）MIT
 ├── WhiteSur-icon-theme 2026-09-10  GPL-3.0
-├── Podium X11 v0.1.2              Apache-2.0（可选，仅 x86_64）
+├── Podium X11 v0.1.3              Apache-2.0（可选，仅 x86_64）
 └── MATE / Plank / fcitx5          GPL/LGPL（apt）
 ```
 

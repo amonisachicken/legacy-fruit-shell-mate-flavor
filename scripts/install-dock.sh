@@ -11,8 +11,8 @@ require_x11
 export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-MATE}"
 export XDG_SESSION_TYPE=x11
 
-PODIUM_URL="https://github.com/amonisachicken/podium-x11/releases/download/v0.1.2/podium-x11-x86_64-linux.tar.gz"
-PODIUM_SHA="db72faf81e2d9ac3ef51dd5719d763350f75ca00feaa683ecc8ede78e2fe3d03"
+PODIUM_URL="https://github.com/amonisachicken/podium-x11/releases/download/v0.1.3/podium-x11-x86_64-linux.tar.gz"
+PODIUM_SHA="cfca05906dbb728862bbb88200f2c3d37cf90d478b6af668e7940fd1e922413f"
 PODIUM_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/legacy-fruit-shell"
 PODIUM_TAR="$PODIUM_CACHE/podium-x11-x86_64-linux.tar.gz"
 HAVE_PODIUM=0

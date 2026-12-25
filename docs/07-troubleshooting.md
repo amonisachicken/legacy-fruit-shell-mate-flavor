@@ -11,6 +11,7 @@
 | 主题切换没反应 | `./scripts/theme-ctl.sh status`；`apply-mate.sh --no-restart` 是否需要 sudo？脚本拒绝 root，需以桌面用户运行 |
 | Dock 不出现 | `pgrep -x plank`；看 `~/.cache/legacy-fruit-plank.log` |
 | 启动台不出 | `pgrep -a podium-x11`；`~/.cache/legacy-fruit-podium.log`；仅 x86_64 |
+| 启动台背景壁纸不对 | Podium 需 ≥0.1.3；`podium-x11 doctor` 的 `wallpaper:` 行应指向 MATE `org.mate.background picture-filename` 对应的图片 |
 | 中文显示为方块 | 装 `fonts-noto-cjk` 后注销重登 |
 | 输入法不出候选 | 确认 `/etc/environment` 和 `org.mate.interface gtk-im-module` 都是 fcitx；注销重登 |
 | 面板布局怎么恢复默认 | `gsettings set org.mate.panel default-layout 'default'; mate-panel --reset` 后启动面板 |
